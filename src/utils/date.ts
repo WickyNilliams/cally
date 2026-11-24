@@ -11,12 +11,12 @@ export function getToday() {
 const DAY_MS = 86400000;
 
 /**
- * The number of the week starting on a date, given at midnight UTC. Week 1 is
- * the first with at least 4 days in the year, as in ISO 8601.
+ * The number of the week starting on a date. Week 1 is the first with at least
+ * 4 days in the year, as in ISO 8601.
  */
-export function getWeekNumber(start: Date): number {
+export function getWeekNumber(start: DateLike): number {
   // the middle of the week is in the same year as most of its days
-  const middle = start.getTime() + 3 * DAY_MS;
+  const middle = toDate(start).getTime() + 3 * DAY_MS;
   const year = new Date(middle).getUTCFullYear();
 
   return Math.ceil(((middle - Date.UTC(year, 0, 1)) / DAY_MS + 1) / 7);
@@ -96,13 +96,25 @@ export function getViewOfMonth(
   return weeks;
 }
 
-interface DateLike {
+/**
+ * A date, as a plain object. It can be converted with e.g.
+ * `Temporal.PlainDate.from(date)`, or `new Date(year, month - 1, day)`
+ */
+export interface DateLike {
   year: number;
+  /** from 1 for January to 12 for December */
   month: number;
-  day?: number;
+  day: number;
 }
 
-export function toDate(date: DateLike): Date {
+/** Copies a date to a plain object, so that nothing else is exposed */
+export const toDateLike = ({ year, month, day }: DateLike): DateLike => ({
+  year,
+  month,
+  day,
+});
+
+export function toDate(date: { year: number; month: number; day?: number }): Date {
   return new Date(Date.UTC(date.year, date.month - 1, date.day ?? 1));
 }
 
