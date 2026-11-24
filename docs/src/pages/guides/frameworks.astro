@@ -183,8 +183,9 @@ import 'cally';
 <script setup>
 import 'cally';
 
-function isWeekend(date) {
-  return date.getUTCDay() === 0 || date.getUTCDay() === 6;
+function isWeekend({ year, month, day }) {
+  const weekday = new Date(year, month - 1, day).getDay();
+  return weekday === 0 || weekday === 6;
 }
 </script>
 <template>

@@ -16,6 +16,7 @@ import {
   getViewOfMonth,
   startOfWeek,
   toDate,
+  toDateLike,
 } from "../utils/date.js";
 import type { PlainDate } from "../utils/temporal.js";
 import "../calendar-heading/calendar-heading.js";
@@ -232,7 +233,7 @@ export class CalendarMonth extends Base<MonthProps, {}, DayEvents> {
       weeks.forEach((week, i) => {
         const date = days[i * 7];
         toggle(tbody, week, date);
-        if (date) setText(weekNumbers[i]!, getWeekNumber(toDate(date)));
+        if (date) setText(weekNumbers[i]!, getWeekNumber(toDateLike(date)));
       });
 
       buttons.forEach((button, i) => {
@@ -246,7 +247,7 @@ export class CalendarMonth extends Base<MonthProps, {}, DayEvents> {
 
         const isToday = date.equals(today);
         const asDate = toDate(date);
-        const isDisallowed = isDateDisallowed?.(asDate);
+        const isDisallowed = isDateDisallowed?.(toDateLike(date));
 
         const isRangeStart = isRange && start?.equals(date);
         const isRangeEnd = isRange && end?.equals(date);
@@ -268,7 +269,7 @@ export class CalendarMonth extends Base<MonthProps, {}, DayEvents> {
             isInMonth ? isSelected && "selected" : "outside",
             isDisallowed && "disallowed",
             isToday && "today",
-            getDayParts?.(asDate),
+            getDayParts?.(toDateLike(date)),
             isRangeStart && "range-start",
             isRangeEnd && "range-end",
             isRange &&
@@ -312,7 +313,7 @@ export class CalendarMonth extends Base<MonthProps, {}, DayEvents> {
       dates.value[buttons.indexOf((e.target as Element).closest("button")!)];
 
     const isDisallowed = (date: PlainDate) =>
-      ctx.isDateDisallowed.value?.(toDate(date));
+      ctx.isDateDisallowed.value?.(toDateLike(date));
 
     // the calendar keeps it within min and max
     const focusDay = (date: PlainDate) => this.emit("focusday", date, true);
