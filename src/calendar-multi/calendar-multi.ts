@@ -1,6 +1,12 @@
 import { parseDate } from "../utils/date.js";
 import type { PlainDate } from "../utils/temporal.js";
-import { CalendarBase } from "../calendar-base/calendar-base.js";
+import {
+  CalendarBase,
+  type CalendarElementProps,
+} from "../calendar-base/calendar-base.js";
+import type { ComponentProps } from "../utils/base.js";
+
+export type CalendarMultiProps = ComponentProps<CalendarElementProps>;
 
 export class CalendarMulti extends CalendarBase {
   protected parse(value: string) {
@@ -27,3 +33,9 @@ export class CalendarMulti extends CalendarBase {
 }
 
 CalendarMulti.define("calendar-multi");
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "calendar-multi": CalendarMulti;
+  }
+}
