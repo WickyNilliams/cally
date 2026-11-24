@@ -40,7 +40,7 @@ const run = (cwd, command, ...args) => {
 
 // pack the package as it would be published, so that what is tested is
 // exactly what people install
-run(root, "npx", "vite", "build");
+run(root, "npm", "run", "build:package");
 const packDir = mkdtempSync(join(tmpdir(), "cally-pack-"));
 run(root, "npm", "pack", "--pack-destination", packDir);
 const tarball = join(packDir, readdirSync(packDir)[0]);
