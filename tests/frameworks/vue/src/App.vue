@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { ref } from "vue";
 import "cally";
+import type { DateLike } from "cally";
 
 const value = ref("");
 
 // a function prop, which must be set as a property rather than an attribute.
 // vue only does so if the name matches the property, so it must be camelCase
-const isThirteenth = (date: Date) => date.getUTCDate() === 13;
+const isThirteenth = (date: DateLike) => date.day === 13;
 </script>
 
 <template>
