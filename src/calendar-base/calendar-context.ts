@@ -1,7 +1,7 @@
 import type { Context } from "../utils/base.js";
 import { signal, type ReadonlySignal } from "../utils/signals.js";
 import type { PlainDate, PlainYearMonth } from "../utils/temporal.js";
-import { getToday, type DaysOfWeek } from "../utils/date.js";
+import { getToday, getWeekNumber, type DaysOfWeek } from "../utils/date.js";
 
 export type CalendarType = "date" | "range" | "multi";
 
@@ -25,6 +25,8 @@ export interface CalendarContextValue {
   firstDayOfWeek: ReadonlySignal<DaysOfWeek>;
   isDateDisallowed: ReadonlySignal<((date: Date) => boolean) | undefined>;
   getDayParts: ReadonlySignal<((date: Date) => string) | undefined>;
+  /** given the first day of a week, as shown */
+  getWeekNumber: ReadonlySignal<(date: Date) => number>;
   /** the month(s) shown. within a month, the same start and end */
   page: ReadonlySignal<Page>;
   focusedDate: ReadonlySignal<PlainDate>;
@@ -54,6 +56,7 @@ export const CalendarContext: Context<CalendarContextValue> = {
     firstDayOfWeek: signal(1),
     isDateDisallowed: none,
     getDayParts: none,
+    getWeekNumber: signal(getWeekNumber),
     page: signal({ start: yearMonth, end: yearMonth }),
     focusedDate: signal(today),
     showOutsideDays: none,
