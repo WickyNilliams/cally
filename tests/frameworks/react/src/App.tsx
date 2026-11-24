@@ -18,7 +18,7 @@ export function App() {
         focusedDate="2024-03-01"
         value={value}
         isDateDisallowed={isThirteenth}
-        onchange={(event) => setValue((event.target as HTMLInputElement).value)}
+        onchange={(event) => setValue(event.target.value)}
       >
         <calendar-month />
         <calendar-month offset={1} />

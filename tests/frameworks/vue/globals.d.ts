@@ -1,14 +1,15 @@
 import type { DefineComponent } from "vue";
 import type {
-  CalendarRangeProps,
-  CalendarMonthProps,
-  CalendarDateProps,
+  CalendarRange,
+  CalendarMonth,
+  CalendarDate,
+  VueProps,
 } from "cally";
 
 interface CallyComponents {
-  "calendar-range": DefineComponent<CalendarRangeProps>;
-  "calendar-date": DefineComponent<CalendarDateProps>;
-  "calendar-month": DefineComponent<CalendarMonthProps>;
+  "calendar-range": DefineComponent<VueProps<CalendarRange>>;
+  "calendar-date": DefineComponent<VueProps<CalendarDate>>;
+  "calendar-month": DefineComponent<VueProps<CalendarMonth>>;
 }
 
 declare module "vue" {
