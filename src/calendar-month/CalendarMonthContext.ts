@@ -3,6 +3,13 @@ import { signal, type ReadonlySignal } from "../utils/signals.js";
 import type { PlainDate, PlainYearMonth } from "../utils/temporal.js";
 import { getToday, getWeekNumber, type DaysOfWeek } from "../utils/date.js";
 
+/** What descendants of a calendar dispatch, for the calendar to act upon */
+export interface DayEvents {
+  selectday: PlainDate;
+  focusday: PlainDate;
+  hoverday: PlainDate;
+}
+
 export type CalendarType = "date" | "range" | "multi";
 
 export interface Page {
