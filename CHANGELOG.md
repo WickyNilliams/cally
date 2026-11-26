@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## `0.10.0`
 
+_Released: 2026-11-26_
+
 ### Added
 
 - `<calendar-heading>` component for displaying the current month and/or year, configured via `month` and `year` attributes.
