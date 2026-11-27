@@ -73,6 +73,7 @@ export default defineConfig(({ mode }) => {
             name: "browser",
             // each framework has its own tests, run with `npm run test:frameworks`
             include: ["src/**/*.test.{ts,tsx}"],
+            exclude: ["**/*.server.test.ts"],
             setupFiles: ["./vitest.setup.ts"],
             browser: {
               enabled: true,
@@ -94,11 +95,12 @@ export default defineConfig(({ mode }) => {
           },
         },
         {
-          // for the build tooling, which runs in node
+          // for the build tooling, and for what must also work on a server,
+          // where there is no DOM
           extends: true,
           test: {
             name: "node",
-            include: ["*.test.js"],
+            include: ["*.test.js", "src/**/*.server.test.ts"],
             environment: "node",
           },
         },
