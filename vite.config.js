@@ -80,26 +80,47 @@ export default defineConfig(({ mode }) => {
         }),
     ],
     test: {
-      setupFiles: ["./vitest.setup.ts"],
-      // each framework has its own tests, run with `npm run test:frameworks`
-      exclude: ["**/node_modules/**", "tests/frameworks/**"],
-      browser: {
-        enabled: true,
-        provider: playwright(),
-        instances: [
-          {
-            browser: "chromium",
-            provider: playwright({
-              // allows tests to force garbage collection, to check for leaks
-              launchOptions: { args: ["--js-flags=--expose-gc"] },
-            }),
+      projects: [
+        {
+          extends: true,
+          test: {
+            name: "browser",
+            exclude: [
+              "**/node_modules/**",
+              "**/*.server.test.ts",
+              // each framework has its own tests, run with `npm run test:frameworks`
+              "tests/frameworks/**",
+            ],
+            setupFiles: ["./vitest.setup.ts"],
+            browser: {
+              enabled: true,
+              provider: playwright(),
+              instances: [
+                {
+                  browser: "chromium",
+                  provider: playwright({
+                    // allows tests to force garbage collection, to check for leaks
+                    launchOptions: { args: ["--js-flags=--expose-gc"] },
+                  }),
+                },
+                { browser: "firefox" },
+                { browser: "webkit" },
+              ],
+              headless: true,
+              screenshotFailures: false,
+            },
           },
-          { browser: "firefox" },
-          { browser: "webkit" },
-        ],
-        headless: true,
-        screenshotFailures: false,
-      },
+        },
+        {
+          // for what must also work on a server, where there is no DOM
+          extends: true,
+          test: {
+            name: "server",
+            include: ["src/**/*.server.test.ts"],
+            environment: "node",
+          },
+        },
+      ],
     },
   };
 });
