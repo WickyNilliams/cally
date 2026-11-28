@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - `change` events now bubble, as they do for native inputs. Svelte 5's `onchange` relies on this, so it was never called.
+- Infinite loop when the visible page and `focusedDate` change at the same time, e.g. when clicking next and setting `focusedDate`, or moving a calendar within the document and setting it.
 
 ## `0.10.0`
 
