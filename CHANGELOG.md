@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Changed
+
+- Rewritten with no dependencies, reducing the bundle size from 12.5KB to 6.6KB min/gzip.
+
+### Fixed
+
+- Calendar heading not updating when `months` changes.
+- `<calendar-heading>` within a `<calendar-month>` showing the current month, rather than its own month, when the components are defined after the page has loaded.
+- Page locking up when a calendar is removed from the document and added again.
+- Removing a numeric attribute, e.g. `months`, setting its value to `0` rather than its default.
+- Invalid numeric attributes throwing an error, rather than using the default value.
+- `weekday` CSS part missing from `<calendar-month>`, despite being documented.
+
 ## `0.10.1`
 
 _Released: 2026-11-28_
