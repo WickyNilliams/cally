@@ -20,8 +20,10 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '24.x'
+          node-version-file: .nvmrc
           registry-url: 'https://registry.npmjs.org'
+      # the version of npm in package.json, rather than the one that comes with node
+      - run: npm install -g $(node -p "require('./package.json').packageManager")
 
       - name: Install dependencies
         run: npm ci

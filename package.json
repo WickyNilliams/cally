@@ -1,6 +1,7 @@
 {
   "name": "cally",
   "version": "0.10.0",
+  "packageManager": "npm@12.2.3",
   "description": "small, feature-rich calendar components",
   "license": "MIT",
   "type": "module",
@@ -55,5 +56,9 @@
     "vite": "^6.2.4",
     "vite-plugin-dts": "^4.5.3",
     "vitest": "^4.0.16"
+  },
+  "allowScripts": {
+    "esbuild": false,
+    "sharp": false
   }
 }
