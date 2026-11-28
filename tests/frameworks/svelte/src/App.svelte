@@ -7,7 +7,6 @@
   const isThirteenth = (date: Date) => date.getUTCDate() === 13;
 </script>
 
-<!-- svelte 5 -->
 <output>{value}</output>
 <button onclick={() => (value = "2024-03-20/2024-03-22")}>Select</button>
 
