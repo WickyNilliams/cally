@@ -1,6 +1,6 @@
+/** @jsxImportSource test-jsx */
 import { describe, it, expect } from "vitest";
 import { userEvent, page } from "vitest/browser";
-import type { VNodeAny } from "atomico/types/vnode";
 import {
   clickDay,
   createSpy,
@@ -11,6 +11,7 @@ import {
   getPrevPageButton,
   getSelectedDays,
   mount,
+  nextFrame,
 } from "../utils/test.js";
 
 import { CalendarMonth } from "../calendar-month/calendar-month.js";
@@ -28,10 +29,10 @@ type TestProps = {
   tentative?: string;
   focusedDate?: string;
   months?: number;
-  children?: VNodeAny;
+  children?: Element;
 };
 
-function Fixture({ children, ...props }: Partial<TestProps>): VNodeAny {
+function Fixture({ children, ...props }: Partial<TestProps>): Element {
   return (
     <CalendarRange {...props} locale="en-GB">
       {children ?? <CalendarMonth />}
@@ -258,10 +259,39 @@ describe("CalendarRange", () => {
       expect(before[1]!).toHavePart("range-end");
 
       calendar.tentative = "";
-      await calendar.updated;
+      await nextFrame();
 
       const after = getSelectedDays(month);
       expect(after.length).toBe(0);
+    });
+
+    it("ignores a day hovered for an earlier tentative date", async () => {
+      const calendar = await mount<InstanceType<typeof CalendarRange>>(
+        <Fixture focusedDate="2024-04-01" />,
+      );
+      const month = getMonth(calendar);
+
+      await clickDay(month, "10 April");
+      await userEvent.keyboard("{ArrowRight}{ArrowRight}");
+      expect(getSelectedDays(month).length).toBe(3);
+
+      // changed from outside, while 12 April is hovered
+      calendar.tentative = "2024-04-20";
+      await nextFrame();
+
+      expect(getSelectedDays(month).length).toBe(1);
+      expect(getDayButton(month, "20 April")).toHavePart("range-start");
+      expect(getDayButton(month, "20 April")).toHavePart("range-end");
+
+      // and cleared, then set back to the date it was hovered for
+      calendar.tentative = "";
+      await nextFrame();
+      calendar.tentative = "2024-04-10";
+      await nextFrame();
+
+      expect(getSelectedDays(month).length).toBe(1);
+      expect(getDayButton(month, "10 April")).toHavePart("range-start");
+      expect(getDayButton(month, "10 April")).toHavePart("range-end");
     });
   });
 
