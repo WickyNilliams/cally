@@ -20,11 +20,18 @@ jobs:
     steps:
       - name: Checkout your repository using git
         uses: actions/checkout@v4
+      # the action can't read these files itself
+      - name: Read the versions of node and npm
+        id: versions
+        run: |
+          echo "node=$(cat .nvmrc)" >> "$GITHUB_OUTPUT"
+          echo "npm=$(node -p "require('./package.json').packageManager")" >> "$GITHUB_OUTPUT"
       - name: Install, build, and upload your site
         uses: withastro/action@v2
         with:
           path: ./docs # root location of Astro inside the repo
-          package-manager: npm@latest # not finding my package-lock file for some reason, so be explicit
+          node-version: ${{ steps.versions.outputs.node }}
+          package-manager: ${{ steps.versions.outputs.npm }} # not finding my package-lock file for some reason, so be explicit
 
   deploy:
     needs: build
