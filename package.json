@@ -1,6 +1,6 @@
 {
   "name": "cally",
-  "version": "0.10.0",
+  "version": "0.10.1",
   "packageManager": "npm@12.2.3",
   "description": "small, feature-rich calendar components",
   "license": "MIT",
