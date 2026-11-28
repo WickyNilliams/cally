@@ -75,8 +75,9 @@ jobs:
       - name: Use Node.js
         uses: actions/setup-node@v4
         with:
-          # the frameworks' test tooling needs a newer version than cally
-          node-version: "24.x"
+          node-version-file: .nvmrc
+      # the version of npm in package.json, rather than the one that comes with node
+      - run: npm install -g $(node -p "require('./package.json').packageManager")
       - run: npm ci
       - run: npx playwright install chromium --with-deps
       - run: npm run test:frameworks -- ${{ matrix.framework }}
