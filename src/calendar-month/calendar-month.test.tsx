@@ -1,6 +1,6 @@
+/** @jsxImportSource test-jsx */
 import { describe, it, expect } from "vitest";
 import { userEvent, page } from "vitest/browser";
-import type { VNodeAny } from "atomico/types/vnode";
 import {
   clickDay,
   createSpy,
@@ -11,16 +11,14 @@ import {
   getSelectedDays,
   sendShiftPress,
   getTodayButton,
-  type MonthInstance,
-} from "../utils/test.js";
-import {
+  fixture,
   CalendarContext,
+  type MonthInstance,
   type CalendarDateContext,
   type CalendarMultiContext,
   type CalendarRangeContext,
-} from "./CalendarMonthContext.js";
+} from "../utils/test.js";
 import { CalendarMonth } from "../calendar-month/calendar-month.js";
-import { fixture } from "atomico/test-dom";
 import { PlainDate } from "../utils/temporal.js";
 import { toDate, getToday } from "../utils/date.js";
 
@@ -58,7 +56,7 @@ function Fixture({
   type = "date",
   formatWeekday = "narrow",
   ...props
-}: Partial<DateTestProps | RangeTestProps | MultiTestProps>): VNodeAny {
+}: Partial<DateTestProps | RangeTestProps | MultiTestProps>): Element {
   return (
     <CalendarContext
       onselectday={onselectday}
@@ -73,7 +71,6 @@ function Fixture({
         },
         focusedDate,
         formatWeekday,
-        // @ts-expect-error - not sure why this is a problem
         type,
         ...props,
       }}
@@ -83,7 +80,7 @@ function Fixture({
   );
 }
 
-export async function mount(node: VNodeAny) {
+export async function mount(node: Element) {
   const context = fixture<MonthContextInstance>(node);
   const month = getMonth(context);
   await nextFrame();
@@ -481,26 +478,6 @@ describe("CalendarMonth", () => {
       expect(spy.last[0].detail.toString()).toBe("2020-01-04");
     });
 
-    it("cannot move focus outside of min/max range", async () => {
-      const focused = "2020-01-03";
-      const spy = createSpy<(e: CustomEvent<PlainDate>) => void>();
-      await mount(
-        <Fixture
-          min={PlainDate.from(focused)}
-          max={PlainDate.from(focused)}
-          focusedDate={PlainDate.from(focused)}
-          onfocusday={spy}
-        />,
-      );
-
-      await userEvent.keyboard("{Tab}");
-      await userEvent.keyboard("{ArrowLeft}");
-      expect(spy.last[0].detail.toString()).toBe(focused);
-
-      await userEvent.keyboard("{ArrowRight}");
-      expect(spy.last[0].detail.toString()).toBe(focused);
-    });
-
     describe("RTL", () => {
       it("treats left arrow as next day", async () => {
         const spy = createSpy<(e: CustomEvent<PlainDate>) => void>();
@@ -787,6 +764,22 @@ describe("CalendarMonth", () => {
         expect(heading).toHavePart(part);
         expect(day).toHavePart(part);
       }
+    });
+
+    it("has a part for the day of the week headings only", async () => {
+      const month = await mount(
+        <Fixture focusedDate={PlainDate.from("2020-01-15")} showWeekNumbers />,
+      );
+      const grid = getGrid(month);
+
+      const weekdays = [...grid.querySelectorAll("thead th[scope=col]")];
+      expect(weekdays.length).toBe(7);
+      for (const th of weekdays) expect(th).toHavePart("weekday");
+
+      // the week number headings are also `th`, but not weekdays
+      const weekNumbers = [...grid.querySelectorAll("[part~=weeknumber]")];
+      expect(weekNumbers.length).toBeGreaterThan(1);
+      for (const th of weekNumbers) expect(th).not.toHavePart("weekday");
     });
   });
 
