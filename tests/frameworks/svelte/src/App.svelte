@@ -1,10 +1,11 @@
 <script lang="ts">
   import "cally";
+  import type { DateLike } from "cally";
 
   let value = $state("");
 
   // a function prop, which must be set as a property rather than an attribute
-  const isThirteenth = (date: Date) => date.getUTCDate() === 13;
+  const isThirteenth = (date: DateLike) => date.day === 13;
 </script>
 
 <output>{value}</output>

@@ -101,9 +101,9 @@ describe("CalendarSelectMonth / CalendarSelectYear", () => {
     // 2026 can be chosen, but 15 December 2026 is after max
     await userEvent.selectOptions(getYearSelect(calendar), "2026");
 
-    const detail = (focusday.last[0] as CustomEvent<Date>).detail;
+    const detail = (focusday.last[0] as CustomEvent).detail;
     expect(calendar.focusedDate).toBe("2026-03-01");
-    expect(detail.toISOString().slice(0, 10)).toBe("2026-03-01");
+    expect(detail).toEqual({ year: 2026, month: 3, day: 1 });
   });
 
   it("handles min and max dates", async () => {

@@ -1,8 +1,9 @@
 import { useState } from "react";
 import "cally";
+import type { DateLike } from "cally";
 
 // a function prop, which must be set as a property rather than an attribute
-const isThirteenth = (date: Date) => date.getUTCDate() === 13;
+const isThirteenth = (date: DateLike) => date.day === 13;
 
 export function App() {
   const [value, setValue] = useState("");
