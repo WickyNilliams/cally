@@ -16,7 +16,7 @@
   focusedDate="2024-03-01"
   {value}
   isDateDisallowed={isThirteenth}
-  onchange={(event) => (value = (event.target as HTMLInputElement).value)}
+  onchange={(event) => (value = event.target.value)}
 >
   <calendar-month></calendar-month>
   <calendar-month offset={1}></calendar-month>
