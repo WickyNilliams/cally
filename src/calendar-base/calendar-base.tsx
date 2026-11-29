@@ -1,4 +1,4 @@
-import { Base, css, setAttr, template, type PropDefs } from "../utils/base.js";
+import { Base, setAttr, type PropDefs } from "../utils/base.js";
 import {
   computed,
   signal,
@@ -126,7 +126,7 @@ export abstract class CalendarBase<
     showWeekNumbers: [Boolean, false],
   };
 
-  static template = template(
+  static template = (
     <div role="group" aria-labelledby="h" part="container">
       <calendar-heading
         month="long"
@@ -152,10 +152,10 @@ export abstract class CalendarBase<
       </div>
 
       <slot part="months" />
-    </div>,
+    </div>
   );
 
-  static styles = css(reset, styles);
+  static styles = reset + styles;
 
   /** Parses the `value` prop into dates */
   protected abstract parse(value: string): PlainDate[];
