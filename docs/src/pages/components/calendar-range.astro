@@ -178,7 +178,8 @@ import Link from "../../components/Link.astro";
   <Heading level={2}>Events</Heading>
 
   <p>
-    Emits non-bubbling <code>CustomEvents</code> in response to user interaction.
+    Emits <code>CustomEvents</code> in response to user interaction. Only
+    <code>change</code> bubbles, as it does for native inputs.
   </p>
 
   <Table>
