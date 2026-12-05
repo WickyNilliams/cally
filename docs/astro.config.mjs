@@ -18,6 +18,11 @@ export default defineConfig({
         cssLiterals: { postcss: true, minify: true },
       }),
     ],
+    optimizeDeps: {
+      // the docs use cally's source. "cally" itself only appears in examples
+      // of code, which vite mistakes for imports when they are in a <script>
+      exclude: ["cally"],
+    },
   },
 
   // this is used for the changelog.
