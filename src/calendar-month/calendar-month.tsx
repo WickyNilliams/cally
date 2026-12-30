@@ -232,7 +232,8 @@ export class CalendarMonth extends Base<MonthProps> {
       });
     });
 
-    // selected days
+    // selected days. each type of calendar could provide what is selected, so
+    // that we needn't know about types, but for now it's simpler to keep it here
     this.effect(() => {
       const selected = ctx.value.value;
       const [start, end] = selected;
