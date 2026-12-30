@@ -18,7 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Removing a numeric attribute, e.g. `months`, or giving it a blank value, setting its value to `0` rather than its default.
 - Invalid numeric attributes throwing an error, rather than using the default value.
 - `weekday` CSS part missing from `<calendar-month>`, despite being documented.
-- Choosing a year or month with `<calendar-select-year>` or `<calendar-select-month>` moving the focused date past `min` or `max`.
+- Choosing a year or month with `<calendar-select-year>` or `<calendar-select-month>` moving the focused date, or the end of a range being selected, past `min` or `max`.
 
 ## `0.10.1`
 

@@ -653,6 +653,22 @@ describe("CalendarDate", () => {
       expect(target.value).toBe("2021-12-31");
     });
 
+    it("does not expose the events used by months", async () => {
+      const spy = createSpy<(e: Event) => void>();
+      const types = ["selectday", "hoverday", "focusday"];
+      const calendar = await mount(<Fixture value="2022-01-01" />);
+      const host = calendar.parentElement!;
+      types.forEach((type) => host.addEventListener(type, spy));
+
+      // this hovers the day too
+      await clickDay(getMonth(calendar), "12 January");
+
+      expect((calendar as InstanceType<typeof CalendarDate>).value).toBe(
+        "2022-01-12",
+      );
+      expect(spy.count).toBe(0);
+    });
+
     describe("pagechange", () => {
       type PageChangeSpy = (
         e: CustomEvent<{ start: Date; end: Date }>

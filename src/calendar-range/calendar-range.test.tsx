@@ -15,6 +15,7 @@ import {
 } from "../utils/test.js";
 
 import { CalendarMonth } from "../calendar-month/calendar-month.js";
+import { CalendarSelectMonth } from "../calendar-year-month/calendar-select-month.js";
 import { CalendarRange } from "./calendar-range.js";
 
 type TestProps = {
@@ -292,6 +293,51 @@ describe("CalendarRange", () => {
       expect(getSelectedDays(month).length).toBe(1);
       expect(getDayButton(month, "10 April")).toHavePart("range-start");
       expect(getDayButton(month, "10 April")).toHavePart("range-end");
+    });
+
+    it("stays within max when navigating past it with the keyboard", async () => {
+      const calendar = await mount(
+        <Fixture
+          focusedDate="2024-04-10"
+          tentative="2024-04-05"
+          max="2024-04-10"
+        />,
+      );
+      const month = getMonth(calendar);
+
+      getDayButton(month, "10 April").focus();
+      await userEvent.keyboard("{ArrowRight}");
+      await nextFrame();
+
+      expect(getSelectedDays(month).length).toBe(6);
+      expect(getDayButton(month, "10 April")).toHavePart("range-end");
+      expect(getDayButton(month, "11 April")).not.toHavePart("range-end");
+    });
+
+    it("stays within max when choosing a month past it", async () => {
+      const calendar = await mount(
+        <Fixture
+          focusedDate="2024-04-20"
+          tentative="2024-05-05"
+          max="2024-05-10"
+        >
+          <div>
+            <CalendarSelectMonth />
+            <CalendarMonth />
+          </div>
+        </Fixture>,
+      );
+      const select = calendar
+        .querySelector("calendar-select-month")!
+        .shadowRoot!.querySelector("select")!;
+
+      // 20 May is after max
+      await userEvent.selectOptions(select, "5");
+      await nextFrame();
+
+      const month = getMonth(calendar);
+      expect(getSelectedDays(month).length).toBe(6);
+      expect(getDayButton(month, "10 May")).toHavePart("range-end");
     });
   });
 

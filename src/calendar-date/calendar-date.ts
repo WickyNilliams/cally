@@ -12,7 +12,7 @@ export class CalendarDate extends CalendarBase {
     super("date");
   }
 
-  protected select(date: PlainDate) {
+  protected onSelect(date: PlainDate) {
     this.value = date.toString();
     this.emit("change", undefined, true);
   }

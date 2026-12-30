@@ -15,7 +15,7 @@ export class CalendarMulti extends CalendarBase {
     super("multi");
   }
 
-  protected select(date: PlainDate) {
+  protected onSelect(date: PlainDate) {
     const values = [...this.parsed.value];
 
     const idx = values.findIndex((d) => d.equals(date));

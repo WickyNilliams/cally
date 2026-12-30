@@ -112,7 +112,10 @@ export abstract class CalendarBase<
   protected abstract parse(value: string): PlainDate[];
 
   /** Called when the user picks a day */
-  protected abstract select(date: PlainDate): void;
+  protected abstract onSelect(date: PlainDate): void;
+
+  /** Called when the user moves to a day, by pointer or keyboard */
+  protected onMove(_date: PlainDate) {}
 
   /** The dates that months should show as selected, by default those of `value` */
   protected getSelected(): PlainDate[] {
@@ -143,11 +146,13 @@ export abstract class CalendarBase<
       ),
     );
 
-    // wherever it comes from, the focused date is kept within min and max
+    // wherever it comes from, the focused date is kept within min and max.
+    // returns the date that was actually focused
     const goto = (date: PlainDate) => {
       date = clamp(date, min.value, max.value);
       this.focusedDate = date.toString();
       this.emit("focusday", toDate(date));
+      return date;
     };
 
     //
@@ -269,11 +274,10 @@ export abstract class CalendarBase<
 
     this.provide(CalendarContext, context);
 
-    // note: only the range calendar stops `selectday` from propagating further
-    this.on("selectday", (date) => this.select(date));
-    this.on("focusday", (date, e) => {
-      e.stopPropagation();
-      goto(date);
+    this.on("selectday", (date) => this.onSelect(date));
+    this.on("hoverday", (date) => this.onMove(date));
+    this.on("focusday", (date) => {
+      this.onMove(goto(date));
       setTimeout(() => this.focus());
     });
   }
@@ -281,11 +285,13 @@ export abstract class CalendarBase<
   /**
    * Listens for an event from a descendant.
    * They come from slotted content, so pass through our shadow root on the way to the host.
+   * These are only meant for us, so go no further.
    */
-  protected on(type: string, fn: (date: PlainDate, e: Event) => void) {
-    this.root.addEventListener(type, (e) =>
-      fn((e as CustomEvent<PlainDate>).detail, e),
-    );
+  private on(type: string, fn: (date: PlainDate) => void) {
+    this.root.addEventListener(type, (e) => {
+      e.stopPropagation();
+      fn((e as CustomEvent<PlainDate>).detail);
+    });
   }
 
   focus(options?: CalendarFocusOptions) {

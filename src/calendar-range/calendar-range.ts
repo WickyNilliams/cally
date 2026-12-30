@@ -24,9 +24,10 @@ export class CalendarRange extends CalendarBase<RangeProps> {
 
   #tentative = computed(() => parseDate(this.tentative));
 
-  // the day being hovered, along with the tentative date it was hovered for.
-  // a new tentative date is a new object, so any earlier hover is ignored
-  #hovered = signal<[tentative: PlainDate, date: PlainDate] | undefined>(
+  // where the range being selected currently ends, along with the tentative date
+  // it starts from. a new tentative date is a new object, so any earlier end is
+  // ignored
+  #end = signal<[tentative: PlainDate, end: PlainDate] | undefined>(
     undefined,
   );
 
@@ -40,28 +41,24 @@ export class CalendarRange extends CalendarBase<RangeProps> {
     const tentative = this.#tentative.value;
     if (!tentative) return this.parsed.value;
 
-    const [hoveredFor, date] = this.#hovered.value ?? [];
-    return sort(tentative, hoveredFor === tentative ? date! : tentative);
+    const [start, end] = this.#end.value ?? [];
+    return sort(tentative, start === tentative ? end! : tentative);
   }
 
   constructor() {
     super("range");
-
-    const hover = (date: PlainDate, e: Event) => {
-      e.stopPropagation();
-      const tentative = this.#tentative.value;
-
-      if (tentative) {
-        this.#hovered.value = [tentative, date];
-      }
-    };
-
-    this.on("selectday", (_, e) => e.stopPropagation());
-    this.on("focusday", hover);
-    this.on("hoverday", hover);
   }
 
-  protected select(date: PlainDate) {
+  protected onMove(date: PlainDate) {
+    const tentative = this.#tentative.value;
+
+    // the range being selected now ends here
+    if (tentative) {
+      this.#end.value = [tentative, date];
+    }
+  }
+
+  protected onSelect(date: PlainDate) {
     const tentative = this.#tentative.value;
 
     if (!tentative) {
