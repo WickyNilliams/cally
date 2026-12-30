@@ -363,8 +363,10 @@ export class CalendarMonth extends Base<MonthProps> {
     });
   }
 
-  focus() {
-    this.#table.querySelector<HTMLElement>("button[tabindex='0']")?.focus();
+  focus(options?: FocusOptions) {
+    this.#table
+      .querySelector<HTMLElement>("button[tabindex='0']")
+      ?.focus(options);
   }
 }
 

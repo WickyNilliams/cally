@@ -1220,6 +1220,18 @@ describe("CalendarDate", () => {
   });
 
   describe("focus()", () => {
+    it("can focus a day without scrolling to it", async () => {
+      const calendar = await mount(<Fixture value="2020-01-01" />);
+      calendar.style.marginBlockStart = "5000px";
+
+      calendar.focus({ preventScroll: true });
+      expect(getDayButton(getMonth(calendar), "1 January")).toBeActiveElement();
+      // not all browsers scroll straight away
+      await nextFrame();
+      await nextFrame();
+      expect(window.scrollY).toBe(0);
+    });
+
     it("allows targeting different elements", async () => {
       const calendar = await mount(<Fixture value="2020-01-01" />);
       const day = getDayButton(getMonth(calendar), "1 January");
