@@ -295,6 +295,29 @@ describe("CalendarRange", () => {
       expect(getDayButton(month, "10 April")).toHavePart("range-end");
     });
 
+    it("does not render again when the same day is hovered again", async () => {
+      const calendar = await mount<InstanceType<typeof CalendarRange>>(
+        <Fixture focusedDate="2024-04-10" tentative="2024-04-05" />,
+      );
+      const isDateDisallowed = createSpy(() => false);
+      calendar.isDateDisallowed = isDateDisallowed;
+      const day = getDayButton(getMonth(calendar), "12 April");
+      const hover = async () => {
+        const before = isDateDisallowed.count;
+        day.dispatchEvent(new MouseEvent("mouseover", { bubbles: true }));
+        await nextFrame();
+        return isDateDisallowed.count - before;
+      };
+
+      // moves the pointer here too, so that it isn't left over another day
+      await userEvent.hover(day);
+      await nextFrame();
+      expect(day).toHavePart("range-end");
+
+      // rendering would call it for each day in the month
+      expect(await hover()).toBeLessThan(30);
+    });
+
     it("stays within max when navigating past it with the keyboard", async () => {
       const calendar = await mount(
         <Fixture

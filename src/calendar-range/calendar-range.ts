@@ -24,12 +24,8 @@ export class CalendarRange extends CalendarBase<RangeProps> {
 
   #tentative = computed(() => parseDate(this.tentative));
 
-  // where the range being selected currently ends, along with the tentative date
-  // it starts from. a new tentative date is a new object, so any earlier end is
-  // ignored
-  #end = signal<[tentative: PlainDate, end: PlainDate] | undefined>(
-    undefined,
-  );
+  // where the range being selected currently ends
+  #end = signal<PlainDate | undefined>(undefined);
 
   protected parse(value: string) {
     const [start, end] = value.split("/").map(parseDate);
@@ -41,21 +37,21 @@ export class CalendarRange extends CalendarBase<RangeProps> {
     const tentative = this.#tentative.value;
     if (!tentative) return this.parsed.value;
 
-    const [start, end] = this.#end.value ?? [];
-    return sort(tentative, start === tentative ? end! : tentative);
+    return sort(tentative, this.#end.value ?? tentative);
   }
 
   constructor() {
     super("range");
+
+    // an end only applies to the tentative date it was chosen for
+    this.effect(() => {
+      this.tentative;
+      this.#end.value = undefined;
+    });
   }
 
   protected onMove(date: PlainDate) {
-    const tentative = this.#tentative.value;
-
-    // the range being selected now ends here
-    if (tentative) {
-      this.#end.value = [tentative, date];
-    }
+    this.#end.value = date;
   }
 
   protected onSelect(date: PlainDate) {
