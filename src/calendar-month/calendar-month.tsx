@@ -20,7 +20,7 @@ import {
 } from "../utils/date.js";
 import type { PlainDate } from "../utils/temporal.js";
 import "../calendar-heading/calendar-heading.js";
-import { CalendarContext } from "./CalendarMonthContext.js";
+import { CalendarContext } from "../calendar-base/calendar-context.js";
 import reset from "../utils/reset.css?inline";
 import styles from "./calendar-month.css?inline";
 

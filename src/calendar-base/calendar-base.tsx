@@ -18,7 +18,7 @@ import {
 import {
   CalendarContext,
   type CalendarType,
-} from "../calendar-month/CalendarMonthContext.js";
+} from "./calendar-context.js";
 import "../calendar-heading/calendar-heading.js";
 import reset from "../utils/reset.css?inline";
 import styles from "./calendar-base.css?inline";

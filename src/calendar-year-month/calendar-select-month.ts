@@ -1,7 +1,7 @@
 import type { PropDefs } from "../utils/base.js";
 import { getFormatter } from "../utils/date.js";
 import { PlainYearMonth } from "../utils/temporal.js";
-import type { CalendarContextValue } from "../calendar-month/CalendarMonthContext.js";
+import type { CalendarContextValue } from "../calendar-base/calendar-context.js";
 import { SelectBase, selectTemplate } from "./calendar-year-month-base.js";
 
 interface SelectMonthProps {

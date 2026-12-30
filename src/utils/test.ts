@@ -7,8 +7,8 @@ import type { CalendarMulti } from "../calendar-multi/calendar-multi.js";
 import {
   CalendarContext as Context,
   type CalendarContextValue,
-} from "../calendar-month/CalendarMonthContext.js";
-import type { Page } from "../calendar-month/CalendarMonthContext.js";
+} from "../calendar-base/calendar-context.js";
+import type { Page } from "../calendar-base/calendar-context.js";
 import { signal } from "./signals.js";
 import type { PlainDate } from "./temporal.js";
 import type { DaysOfWeek } from "./date.js";

@@ -1,6 +1,6 @@
 import { Base, setText, type PropDefs } from "../utils/base.js";
 import { getFormatter, toDate } from "../utils/date.js";
-import { CalendarContext } from "../calendar-month/CalendarMonthContext.js";
+import { CalendarContext } from "../calendar-base/calendar-context.js";
 
 interface HeadingProps {
   year: "numeric" | "2-digit" | undefined;

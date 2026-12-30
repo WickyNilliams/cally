@@ -2,7 +2,7 @@ import { Base, css, template } from "../utils/base.js";
 import {
   CalendarContext,
   type CalendarContextValue,
-} from "../calendar-month/CalendarMonthContext.js";
+} from "../calendar-base/calendar-context.js";
 import reset from "../utils/reset.css?inline";
 
 const option = template(<option part="option" />);

@@ -1,5 +1,5 @@
 import type { PropDefs } from "../utils/base.js";
-import type { CalendarContextValue } from "../calendar-month/CalendarMonthContext.js";
+import type { CalendarContextValue } from "../calendar-base/calendar-context.js";
 import { SelectBase, selectTemplate } from "./calendar-year-month-base.js";
 
 interface SelectYearProps {
