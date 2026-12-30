@@ -1,4 +1,4 @@
-import { Base, css, template } from "../utils/base.js";
+import { Base, css, setAttr, template } from "../utils/base.js";
 import {
   CalendarContext,
   type CalendarContextValue,
@@ -52,8 +52,13 @@ export abstract class SelectBase<Props> extends Base<Props> {
         select.lastChild!.remove();
       }
 
-      // each has the same properties as an <option>
-      items.forEach((item, i) => Object.assign(options[i]!, item));
+      // most changes to the focused date leave these as they are
+      items.forEach(({ label, value, disabled }, i) => {
+        const el = options[i]!;
+        setAttr(el, "label", label);
+        setAttr(el, "value", value);
+        setAttr(el, "disabled", disabled ? "" : null);
+      });
 
       select.value = `${ctx.focusedDate.value[this.unit]}`;
     });

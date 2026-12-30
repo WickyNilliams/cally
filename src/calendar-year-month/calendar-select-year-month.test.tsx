@@ -10,6 +10,7 @@ import {
   getCalendarHeading,
   getNextPageButton,
   mount,
+  nextFrame,
   type CalendarInstance,
 } from "../utils/test";
 
@@ -104,6 +105,29 @@ describe("CalendarSelectMonth / CalendarSelectYear", () => {
     const detail = (focusday.last[0] as CustomEvent<Date>).detail;
     expect(calendar.focusedDate).toBe("2026-03-01");
     expect(detail.toISOString().slice(0, 10)).toBe("2026-03-01");
+  });
+
+  it("leaves its options alone when they stay the same", async () => {
+    const calendar = await mount(<Fixture value="2025-12-15" />);
+    const changes: MutationRecord[] = [];
+    const observer = new MutationObserver((list) => changes.push(...list));
+    [getMonthSelect(calendar), getYearSelect(calendar)].forEach((select) =>
+      observer.observe(select, {
+        attributes: true,
+        childList: true,
+        subtree: true,
+      }),
+    );
+
+    calendar.focusedDate = "2025-12-16";
+    await nextFrame();
+    expect(changes.length).toBe(0);
+
+    // the years are centered around the focused one
+    calendar.focusedDate = "2026-12-16";
+    await nextFrame();
+    expect(changes.length).toBeGreaterThan(0);
+    observer.disconnect();
   });
 
   it("handles min and max dates", async () => {
