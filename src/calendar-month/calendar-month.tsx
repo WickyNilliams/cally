@@ -132,15 +132,49 @@ export class CalendarMonth extends Base<MonthProps> {
       ...this.#table.querySelectorAll("[part*=weeknumber]"),
     ].map((cell) => [cell.parentElement!, cell] as const);
 
-    // the date each button currently represents
-
     const yearMonth = computed(() =>
       ctx.page.value.start.add({ months: this.offset }),
     );
 
-    const view = computed(() =>
-      getViewOfMonth(yearMonth.value, ctx.firstDayOfWeek.value),
+    // the dates of each button
+    const dates = computed(() =>
+      getViewOfMonth(yearMonth.value, ctx.firstDayOfWeek.value).flat(),
     );
+
+    // what is known about each day, other than whether it's selected or focused.
+    // those can change often, whereas this calls the user's functions, which may
+    // be slow. days which are not shown are left undefined
+    const days = computed(() => {
+      const today = ctx.today.value ?? getToday();
+      const isDateDisallowed = ctx.isDateDisallowed.value;
+      const getDayParts = ctx.getDayParts.value;
+
+      return dates.value.map((date) => {
+        const isInMonth = yearMonth.value.equals(date);
+
+        // days outside of month are only shown if `showOutsideDays` is true
+        if (!isInMonth && !ctx.showOutsideDays.value) return;
+
+        const asDate = toDate(date);
+        const isToday = date.equals(today);
+        const isDisallowed = isDateDisallowed?.(asDate);
+
+        return {
+          date,
+          isInMonth,
+          isToday,
+          isDisallowed,
+          parts: [
+            "button day",
+            dayPart(asDate.getUTCDay()),
+            !isInMonth && "outside",
+            isDisallowed && "disallowed",
+            isToday && "today",
+            getDayParts?.(asDate),
+          ],
+        };
+      });
+    });
 
     const dayFormatter = computed(() =>
       getFormatter({ month: "long", day: "numeric" }, ctx.locale.value),
@@ -173,40 +207,42 @@ export class CalendarMonth extends Base<MonthProps> {
       });
     });
 
-    // the dates of each button
-    const dates = computed(() => view.value.flat());
-
-    // weeks and days
+    // weeks
     this.effect(() => {
-      const min = ctx.min.value;
-      const max = ctx.max.value;
-      const today = ctx.today.value ?? getToday();
-      const isDateDisallowed = ctx.isDateDisallowed.value;
-      const getDayParts = ctx.getDayParts.value;
-      const showOutsideDays = ctx.showOutsideDays.value;
-      const [start, end] = ctx.value.value;
-      const isRange = ctx.type.value === "range";
-      const days = dates.value;
-
       weeks.forEach((week, i) => {
-        const date = days[i * 7];
+        const date = dates.value[i * 7];
         toggle(tbody, week, date);
         if (date) setText(weekNumbers[i]!, getWeekNumber(date));
       });
+    });
+
+    // days
+    this.effect(() => {
+      buttons.forEach((button, i) => {
+        const day = days.value[i];
+        toggle(cells[i]!, button, day);
+        if (!day) return;
+
+        const { date, isDisallowed, isToday } = day;
+        setAttr(button, "aria-disabled", isDisallowed ? "true" : null);
+        setAttr(button, "aria-current", isToday ? "date" : null);
+        setAttr(button, "aria-label", dayFormatter.value.format(toDate(date)));
+        setText(button, date.day);
+        button.disabled = !inRange(date, ctx.min.value, ctx.max.value);
+      });
+    });
+
+    // selected days
+    this.effect(() => {
+      const selected = ctx.value.value;
+      const [start, end] = selected;
+      const isRange = ctx.type.value === "range";
 
       buttons.forEach((button, i) => {
-        const date = days[i];
-        const isInMonth = !!date && yearMonth.value.equals(date);
+        const day = days.value[i];
+        if (!day) return;
 
-        // days outside of month are only shown if `showOutsideDays` is true
-        const isShown = date && (isInMonth || showOutsideDays);
-        toggle(cells[i]!, button, isShown);
-        if (!isShown) return;
-
-        const isToday = date.equals(today);
-        const asDate = toDate(date);
-        const isDisallowed = isDateDisallowed?.(asDate);
-
+        const { date, isInMonth, parts } = day;
         const isRangeStart = isRange && start?.equals(date);
         const isRangeEnd = isRange && end?.equals(date);
         let isSelected: boolean | undefined;
@@ -214,20 +250,16 @@ export class CalendarMonth extends Base<MonthProps> {
         if (isRange) {
           isSelected = start && end && inRange(date, start, end);
         } else if (ctx.type.value === "multi" || start) {
-          isSelected = ctx.value.value.some((d) => d.equals(date));
+          isSelected = selected.some((d) => d.equals(date));
         }
 
         setAttr(
           button,
           "part",
           [
-            "button day",
-            dayPart(asDate.getUTCDay()),
+            ...parts,
             // we don't want outside days to ever be shown as selected
-            isInMonth ? isSelected && "selected" : "outside",
-            isDisallowed && "disallowed",
-            isToday && "today",
-            getDayParts?.(asDate),
+            isInMonth && isSelected && "selected",
             isRangeStart && "range-start",
             isRangeEnd && "range-end",
             isRange &&
@@ -239,18 +271,12 @@ export class CalendarMonth extends Base<MonthProps> {
             .filter(Boolean)
             .join(" "),
         );
-        setAttr(button, "aria-disabled", isDisallowed ? "true" : null);
         // note: this is intentionally absent for an in-month day when nothing is selected
         setAttr(button, "aria-pressed", isInMonth && isSelected);
-        setAttr(button, "aria-current", isToday ? "date" : null);
-        setAttr(button, "aria-label", dayFormatter.value.format(asDate));
-        setText(button, date.day);
-        button.disabled = !inRange(date, min, max);
       });
     });
 
-    // the day which can be focused. this is kept apart from the days above,
-    // as it changes with every arrow key, and they call the user's functions
+    // the day which can be focused
     this.effect(() => {
       const focused = ctx.focusedDate.value;
       // only if it's in this month, rather than an outside day
@@ -267,32 +293,33 @@ export class CalendarMonth extends Base<MonthProps> {
     // events are delegated, since the buttons are static
     //
 
-    const getDate = (e: Event) =>
-      dates.value[buttons.indexOf((e.target as Element).closest("button")!)];
-
-    const isDisallowed = (date: PlainDate) =>
-      ctx.isDateDisallowed.value?.(toDate(date));
+    const getDay = (e: Event) =>
+      days.value[buttons.indexOf((e.target as Element).closest("button")!)];
 
     // the calendar keeps it within min and max
     const focusDay = (date: PlainDate) => this.emit("focusday", date, true);
 
     tbody.addEventListener("click", (e) => {
-      const date = getDate(e);
+      const day = getDay(e);
 
-      if (date) {
-        if (!isDisallowed(date)) {
-          this.emit("selectday", date, true);
+      if (day) {
+        if (!day.isDisallowed) {
+          this.emit("selectday", day.date, true);
         }
-        focusDay(date);
+        focusDay(day.date);
       }
     });
 
     tbody.addEventListener("mouseover", (e) => {
-      const date = getDate(e);
+      const day = getDay(e);
       const { min, max } = ctx;
 
-      if (date && !isDisallowed(date) && inRange(date, min.value, max.value)) {
-        this.emit("hoverday", date, true);
+      if (
+        day &&
+        !day.isDisallowed &&
+        inRange(day.date, min.value, max.value)
+      ) {
+        this.emit("hoverday", day.date, true);
       }
     });
 

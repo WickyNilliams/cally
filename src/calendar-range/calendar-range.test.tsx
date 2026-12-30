@@ -295,27 +295,45 @@ describe("CalendarRange", () => {
       expect(getDayButton(month, "10 April")).toHavePart("range-end");
     });
 
-    it("does not render again when the same day is hovered again", async () => {
+    // they're the user's own code, and may be slow
+    it("doesn't call isDateDisallowed or getDayParts again as days are hovered", async () => {
       const calendar = await mount<InstanceType<typeof CalendarRange>>(
         <Fixture focusedDate="2024-04-10" tentative="2024-04-05" />,
       );
       const isDateDisallowed = createSpy(() => false);
+      const getDayParts = createSpy(() => "custom");
       calendar.isDateDisallowed = isDateDisallowed;
-      const day = getDayButton(getMonth(calendar), "12 April");
-      const hover = async () => {
-        const before = isDateDisallowed.count;
-        day.dispatchEvent(new MouseEvent("mouseover", { bubbles: true }));
-        await nextFrame();
-        return isDateDisallowed.count - before;
-      };
-
-      // moves the pointer here too, so that it isn't left over another day
-      await userEvent.hover(day);
+      calendar.getDayParts = getDayParts;
       await nextFrame();
-      expect(day).toHavePart("range-end");
 
-      // rendering would call it for each day in the month
-      expect(await hover()).toBeLessThan(30);
+      const month = getMonth(calendar);
+      const before = [isDateDisallowed.count, getDayParts.count];
+
+      for (const label of ["12 April", "13 April"]) {
+        const day = getDayButton(month, label);
+        await userEvent.hover(day);
+        await nextFrame();
+        expect(day).toHavePart("range-end");
+        expect(day).toHavePart("custom");
+      }
+
+      expect([isDateDisallowed.count, getDayParts.count]).toEqual(before);
+    });
+
+    it("stays selected when something else about its days changes", async () => {
+      const calendar = await mount<InstanceType<typeof CalendarRange>>(
+        <Fixture value="2024-04-05/2024-04-07" />,
+      );
+      const month = getMonth(calendar);
+      calendar.today = "2024-04-06";
+      calendar.getDayParts = () => "custom";
+      await nextFrame();
+
+      const day = getDayButton(month, "6 April");
+      expect(getSelectedDays(month).length).toBe(3);
+      expect(day).toHavePart("range-inner");
+      expect(day).toHavePart("today");
+      expect(day).toHavePart("custom");
     });
 
     it("stays within max when navigating past it with the keyboard", async () => {
