@@ -1,7 +1,18 @@
 {
   "extends": "./tsconfig.json",
-  "exclude": ["**/*.test.ts", "**/*.test.tsx", "./vitest.d.ts", "./src/utils/test.ts"],
+  "exclude": [
+    "**/*.test.ts",
+    "**/*.test.tsx",
+    "./vitest.d.ts",
+    "./src/utils/test.ts",
+    "./src/utils/test-jsx"
+  ],
+  // writes a declaration file for each module, as part of `build:package`.
+  // they are not rolled up into a file per entry, as each would then have its
+  // own copy of every type, which are not interchangeable
   "compilerOptions": {
-    "moduleResolution": "node"
+    "moduleResolution": "node",
+    "rootDir": "./src",
+    "outDir": "./dist"
   }
 }

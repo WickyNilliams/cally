@@ -10,6 +10,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Rewritten with no dependencies, reducing the bundle size from 12.5KB to 6.6KB min/gzip.
+- The single file build, for use from a CDN, is now `dist/cdn.js` rather than `dist/cally.js`. Short URLs, e.g. `https://unpkg.com/cally`, are unaffected.
+
+### Added
+
+- Each component can be imported individually, e.g. `import "cally/calendar-date"`.
 
 ### Fixed
 
