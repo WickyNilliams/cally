@@ -2,7 +2,7 @@
 // manifest, which is generated from the source. see cem-plugin.js
 import manifest from "../../dist/custom-elements.json";
 
-export interface ApiItem {
+interface ApiItem {
   name: string;
   description?: string;
   type?: { text: string };
@@ -23,17 +23,82 @@ interface Element {
   cssProperties?: ApiItem[];
 }
 
-/** Each section of the API, in the order they are shown */
-export const sections = {
-  props: "Properties and attributes",
-  events: "Events",
-  methods: "Methods",
-  cssprops: "CSS Custom Properties",
-  parts: "CSS Parts",
-  slots: "Slots",
-} as const;
+interface Section {
+  title: string;
+  items: (element: Element) => ApiItem[] | undefined;
+  /** The heading of each column, and the html of its cell for a given item */
+  columns: Record<string, (item: ApiItem) => string>;
+}
 
-export type ApiKind = keyof typeof sections;
+const escape = (text = "") =>
+  text.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+
+const code = (text = "") => `<code>${escape(text)}</code>`;
+
+/** escapes the text, and treats anything in backticks as code */
+const format = (text = "") =>
+  escape(text).replace(/`([^`]+)`/g, "<code>$1</code>");
+
+const signature = ({ name, parameters = [], return: returns }: ApiItem) =>
+  `${name}(${parameters
+    .map((p) => `${p.name}${p.optional ? "?" : ""}: ${p.type?.text}`)
+    .join(", ")}) => ${returns?.type?.text ?? "void"}`;
+
+// cells which several sections have in common
+const name = (item: ApiItem) => code(item.name);
+const description = (item: ApiItem) => format(item.description);
+const type = (item: ApiItem) => code(item.type?.text);
+const initial = (item: ApiItem) => (item.default ? code(item.default) : "-");
+
+/** Each section of the API, in the order they are shown */
+export const sections: Record<string, Section> = {
+  props: {
+    title: "Properties and attributes",
+    items: (element) => element.members?.filter((m) => m.kind === "field"),
+    columns: {
+      Property: name,
+      Attribute: (item) => (item.attribute ? code(item.attribute) : "-"),
+      Description: description,
+      Type: type,
+      Default: initial,
+    },
+  },
+  events: {
+    title: "Events",
+    items: (element) => element.events,
+    columns: { Name: name, Description: description, Type: type },
+  },
+  methods: {
+    title: "Methods",
+    items: (element) => element.members?.filter((m) => m.kind === "method"),
+    columns: {
+      Name: (item) => code(signature(item)),
+      Parameters: ({ parameters = [] }) =>
+        parameters
+          .map((p) => `${code(p.name)} - ${format(p.description)}`)
+          .join("<br>") || "-",
+      Description: description,
+    },
+  },
+  cssprops: {
+    title: "CSS Custom Properties",
+    items: (element) => element.cssProperties,
+    columns: { Name: name, Description: description, Default: initial },
+  },
+  parts: {
+    title: "CSS Parts",
+    items: (element) => element.cssParts,
+    columns: { Name: name, Description: description },
+  },
+  slots: {
+    title: "Slots",
+    items: (element) => element.slots,
+    columns: {
+      Name: (item) => (item.name ? code(item.name) : "Default slot"),
+      Description: description,
+    },
+  },
+};
 
 export function getElement(tag: string): Element {
   const element = (manifest.modules as { declarations: Element[] }[])
@@ -45,24 +110,4 @@ export function getElement(tag: string): Element {
   }
 
   return element;
-}
-
-export function getItems(tag: string, kind: ApiKind): ApiItem[] {
-  const element = getElement(tag);
-  const members = element.members ?? [];
-
-  switch (kind) {
-    case "props":
-      return members.filter((m) => m.kind === "field");
-    case "methods":
-      return members.filter((m) => m.kind === "method");
-    case "events":
-      return element.events ?? [];
-    case "cssprops":
-      return element.cssProperties ?? [];
-    case "parts":
-      return element.cssParts ?? [];
-    case "slots":
-      return element.slots ?? [];
-  }
 }

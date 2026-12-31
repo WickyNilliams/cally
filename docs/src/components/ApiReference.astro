@@ -3,38 +3,48 @@
 // section appears as soon as a component has something to document in it.
 // prose for a section can be given in a slot named for it e.g. `slot="props"`
 import Heading from "./Heading.astro";
-import ApiTable from "./ApiTable.astro";
-import { getItems, sections, type ApiKind } from "../api";
+import Table from "./Table.astro";
+import { getElement, sections } from "../api";
 
 interface Props {
   tag: string;
 }
 
 const { tag } = Astro.props;
-const kinds = Object.keys(sections) as ApiKind[];
+const element = getElement(tag);
 
-const present = kinds.filter((kind) => getItems(tag, kind).length);
+const present = Object.entries(sections).flatMap(([name, section]) => {
+  const items = section.items(element) ?? [];
+  if (items.length) return { ...section, name, items };
 
-// prose for a section which no longer exists would otherwise go unseen
-for (const kind of kinds) {
-  if (Astro.slots.has(kind) && !present.includes(kind)) {
-    throw new Error(`<${tag}> has prose for ${kind}, but none to document`);
+  // prose for a section which no longer exists would otherwise go unseen
+  if (Astro.slots.has(name)) {
+    throw new Error(`<${tag}> has prose for ${name}, but none to document`);
   }
-}
 
-const prose = Object.fromEntries(
-  await Promise.all(
-    present.map(async (kind) => [kind, await Astro.slots.render(kind)]),
-  ),
-);
+  return [];
+});
 ---
 
 {
-  present.map((kind) => (
+  present.map(({ name, title, items, columns }) => (
     <>
-      <Heading level={2}>{sections[kind]}</Heading>
-      <Fragment set:html={prose[kind]} />
-      <ApiTable tag={tag} kind={kind} />
+      <Heading level={2}>{title}</Heading>
+      <Fragment set:html={Astro.slots.render(name)} />
+      <Table>
+        <tr slot="head">
+          {Object.keys(columns).map((heading) => (
+            <th>{heading}</th>
+          ))}
+        </tr>
+        {items.map((item) => (
+          <tr>
+            {Object.values(columns).map((cell) => (
+              <td set:html={cell(item)} />
+            ))}
+          </tr>
+        ))}
+      </Table>
     </>
   ))
 }
