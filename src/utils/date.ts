@@ -24,7 +24,7 @@ export function getWeekNumber(start: Date): number {
 
 export function startOfWeek(
   date: PlainDate,
-  firstDayOfWeek: DaysOfWeek = 7
+  firstDayOfWeek: DaysOfWeek
 ): PlainDate {
   const diff = (date.dayOfWeek - firstDayOfWeek + 7) % 7;
 
@@ -33,7 +33,7 @@ export function startOfWeek(
 
 export function endOfWeek(
   date: PlainDate,
-  firstDayOfWeek: DaysOfWeek = 7
+  firstDayOfWeek: DaysOfWeek
 ): PlainDate {
   return startOfWeek(date, firstDayOfWeek).add({ days: 6 });
 }
@@ -73,7 +73,7 @@ type Week = [
  */
 export function getViewOfMonth(
   yearMonth: PlainYearMonth,
-  firstDayOfWeek: DaysOfWeek = 7
+  firstDayOfWeek: DaysOfWeek
 ): Week[] {
   let start = startOfWeek(yearMonth.toPlainDate({ day: 1 }), firstDayOfWeek);
   const end = endOfWeek(endOfMonth(yearMonth), firstDayOfWeek);
