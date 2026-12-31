@@ -1,5 +1,6 @@
 import { Base, setText, type PropDefs } from "../utils/base.js";
 import { getFormatter, toDate } from "../utils/date.js";
+import { computed } from "../utils/signals.js";
 import { CalendarContext } from "../calendar-base/calendar-context.js";
 
 interface HeadingProps {
@@ -19,19 +20,20 @@ export class CalendarHeading extends Base<HeadingProps> {
     super();
     const { page, locale } = this.consume(CalendarContext);
 
-    this.effect(() => {
-      const { start, end } = page.value;
+    const formatter = computed(() => {
       const options: Partial<HeadingProps> = {};
       if (this.year) options.year = this.year;
       if (this.month) options.month = this.month;
+      return getFormatter(options, locale.value);
+    });
+
+    this.effect(() => {
+      const { start, end } = page.value;
 
       // when start and end are the same month, this is the same as `format`
       setText(
         this.root,
-        getFormatter(options, locale.value).formatRange(
-          toDate(start),
-          toDate(end),
-        ),
+        formatter.value.formatRange(toDate(start), toDate(end)),
       );
     });
   }
