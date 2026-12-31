@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Rewritten with no dependencies, reducing the bundle size from 12.5KB to 6.6KB min/gzip.
 - The single file build, for use from a CDN, is now `dist/cdn.js` rather than `dist/cally.js`. Short URLs, e.g. `https://unpkg.com/cally`, are unaffected.
+- Week numbers follow the same rule whichever day weeks start on: week 1 is the first with at least 4 days in the year. If weeks start on Monday, these are still ISO week numbers.
 
 ### Added
 

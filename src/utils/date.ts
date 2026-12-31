@@ -29,26 +29,15 @@ export function getToday() {
 const DAY_MS = 86400000;
 
 /**
- * The ISO week number of a date, given at midnight UTC.
- * Slightly modified from https://weeknumber.co.uk/how-to/javascript
+ * The number of the week starting on a date, given at midnight UTC. Week 1 is
+ * the first with at least 4 days in the year, as in ISO 8601.
  */
-export function getWeekNumber(day: Date): number {
-  const date = new Date(day);
-  // Thursday in current week decides the year.
-  date.setUTCDate(date.getUTCDate() + 3 - ((date.getUTCDay() + 6) % 7));
-  // January 4 is always in week 1.
-  const week1 = new Date(Date.UTC(date.getUTCFullYear(), 0, 4));
+export function getWeekNumber(start: Date): number {
+  // the middle of the week is in the same year as most of its days
+  const middle = start.getTime() + 3 * DAY_MS;
+  const year = new Date(middle).getUTCFullYear();
 
-  // Adjust to Thursday in week 1 and count number of weeks from date to week1.
-  return (
-    1 +
-    Math.round(
-      ((date.getTime() - week1.getTime()) / DAY_MS -
-        3 +
-        ((week1.getUTCDay() + 6) % 7)) /
-        7
-    )
-  );
+  return Math.ceil(((middle - Date.UTC(year, 0, 1)) / DAY_MS + 1) / 7);
 }
 
 export function startOfWeek(

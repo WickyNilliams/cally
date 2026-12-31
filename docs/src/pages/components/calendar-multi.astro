@@ -102,10 +102,9 @@ import Link from "../../components/Link.astro";
       <td><code>showWeekNumbers</code></td>
       <td><code>show-week-numbers</code></td>
       <td>
-        Whether to show week numbers. By default these are ISO week numbers,
-        taken from the first day of each week. ISO weeks start on Monday, so if
-        <code>firstDayOfWeek</code> is another day, each week shown spans two ISO
-        weeks. Use <code>getWeekNumber</code> to number weeks differently
+        Whether to show week numbers. Week 1 is the first with at least 4 days
+        in the year, as in ISO 8601. Use <code>getWeekNumber</code> to number
+        weeks differently
       </td>
       <td><code>boolean</code></td>
       <td><code>false</code></td>
@@ -172,7 +171,7 @@ import Link from "../../components/Link.astro";
         when <code>showWeekNumbers</code> is set
       </td>
       <td><code>(date: Date) =&gt; number</code></td>
-      <td>ISO week number</td>
+      <td>As in ISO 8601</td>
     </tr>
   </Table>
 

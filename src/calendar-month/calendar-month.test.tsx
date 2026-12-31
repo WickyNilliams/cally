@@ -864,9 +864,8 @@ describe("CalendarMonth", () => {
       }
     });
 
-    it("numbers each week by the ISO week of its first day", async () => {
-      // ISO weeks start on a Monday, so with weeks starting on a Sunday each
-      // row's first day is the last day of an ISO week.
+    it("numbers weeks which don't start on a monday", async () => {
+      // week 1 has 4 days in 2025, from wednesday 1 Jan to saturday 4 Jan
       const month = await mount(
         <Fixture
           focusedDate={PlainDate.from("2025-01-01")}
@@ -878,11 +877,11 @@ describe("CalendarMonth", () => {
       // rows start on 29 Dec, 5 Jan, 12 Jan, 19 Jan, 26 Jan
       const weekNumbers = [...getWeekNumbers(month)];
       expect(weekNumbers.map((th) => th.textContent)).toEqual([
-        "52",
         "1",
         "2",
         "3",
         "4",
+        "5",
       ]);
     });
 
