@@ -154,7 +154,7 @@ export abstract class CalendarBase<
     </div>
   );
 
-  static styles = reset + styles;
+  static styles = [reset, styles];
 
   /** Parses the `value` prop into dates */
   protected abstract parse(value: string): PlainDate[];

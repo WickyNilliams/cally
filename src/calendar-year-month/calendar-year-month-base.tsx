@@ -29,7 +29,7 @@ export abstract class SelectBase<Props> extends Base<
   {},
   Pick<DayEvents, "focusday">
 > {
-  static styles = reset;
+  static styles = [reset];
 
   /** The part of the focused date which is chosen with the select */
   protected abstract unit: "month" | "year";

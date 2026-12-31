@@ -145,8 +145,8 @@ export abstract class Base<
   static props: PropDefs<any> = {};
   /** The HTML of the shadow root */
   static template?: string;
-  /** The CSS of the shadow root */
-  static styles?: string;
+  /** The CSS of the shadow root, with a stylesheet for each */
+  static styles: string[] = [];
 
   /**
    * The platform reads this once for each class, when it is defined, before
@@ -196,11 +196,7 @@ export abstract class Base<
 
   constructor() {
     super();
-    const {
-      props,
-      template: html,
-      styles: css,
-    } = this.constructor as typeof Base;
+    const { props, template: html, styles } = this.constructor as typeof Base;
     const self = this as any;
 
     for (const name in props) {
@@ -214,7 +210,7 @@ export abstract class Base<
       }
     }
 
-    if (css) this.root.adoptedStyleSheets = [stylesheet(css)];
+    this.root.adoptedStyleSheets = styles.map(stylesheet);
     if (html) this.root.append(template(html).content.cloneNode(true));
   }
 

@@ -148,7 +148,7 @@ export class CalendarMonth extends Base<MonthProps, {}, DayEvents> {
     </>
   );
 
-  static styles = reset + styles;
+  static styles = [reset, styles];
 
   #table = this.query<HTMLTableElement>("table");
 
