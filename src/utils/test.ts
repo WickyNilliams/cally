@@ -37,7 +37,7 @@ beforeEach(() => {
   // browsers tab from wherever was last clicked, which may since have been
   // removed. so ensure that each test starts from the same place
   host.tabIndex = -1;
-  host.focus();
+  host.focus({ preventScroll: true });
   host.blur();
 });
 
