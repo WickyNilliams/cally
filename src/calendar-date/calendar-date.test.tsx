@@ -1,6 +1,6 @@
+/** @jsxImportSource test-jsx */
 import { describe, it, expect, vi } from "vitest";
 import { userEvent, page } from "vitest/browser";
-import type { VNodeAny } from "atomico/types/vnode";
 import {
   clickDay,
   createSpy,
@@ -12,14 +12,15 @@ import {
   getPrevPageButton,
   mount,
   getCalendarHeading,
+  tab,
   type MonthInstance,
   sendShiftPress,
   getCalendarVisibleHeading,
 } from "../utils/test.js";
 import { CalendarMonth } from "../calendar-month/calendar-month.js";
-import type { Pagination } from "../calendar-base/useCalendarBase.js";
+import type { Pagination } from "../calendar-base/calendar-base.js";
 import { CalendarDate } from "./calendar-date.js";
-import { PlainDate, PlainYearMonth } from "../utils/temporal.js";
+import { PlainYearMonth } from "../utils/temporal.js";
 import { getToday, toDate, type DaysOfWeek } from "../utils/date.js";
 
 async function nextFrame() {
@@ -36,7 +37,7 @@ type TestProps = {
   min: string;
   max: string;
   today: string;
-  children: VNodeAny[];
+  children: Element | Element[];
   showOutsideDays: boolean;
   months: number;
   locale: string;
@@ -45,7 +46,7 @@ type TestProps = {
   firstDayOfWeek: DaysOfWeek;
 };
 
-function Fixture({ children, ...props }: Partial<TestProps>): VNodeAny {
+function Fixture({ children, ...props }: Partial<TestProps>): Element {
   return (
     <CalendarDate locale="en-GB" {...props}>
       {children ?? <CalendarMonth />}
@@ -166,8 +167,8 @@ describe("CalendarDate", () => {
       await mount(<Fixture value="2020-01-01" onchange={spy} />);
 
       // tab to next page
-      await userEvent.keyboard("{Tab}");
-      await userEvent.keyboard("{Tab}");
+      await tab();
+      await tab();
 
       // set month to april
       await userEvent.keyboard("{Enter}");
@@ -175,7 +176,7 @@ describe("CalendarDate", () => {
       await userEvent.keyboard("{Enter}");
 
       // tab to grid
-      await userEvent.keyboard("{Tab}");
+      await tab();
 
       // tab to grid, select 19th of month
       await userEvent.keyboard("{ArrowDown}");
@@ -194,14 +195,14 @@ describe("CalendarDate", () => {
       const spy = createSpy();
       await mount(<Fixture value="2019-05-01" onchange={spy} />);
 
-      await userEvent.keyboard("{Tab}");
+      await tab();
 
       // set month to April
       await userEvent.keyboard("{Enter}");
 
       // tab to grid
-      await userEvent.keyboard("{Tab}");
-      await userEvent.keyboard("{Tab}");
+      await tab();
+      await tab();
 
       // select date 19th of month
       await userEvent.keyboard("{ArrowDown}");
@@ -228,8 +229,8 @@ describe("CalendarDate", () => {
       };
 
       // tab to next page button
-      await userEvent.keyboard("{Tab}");
-      await userEvent.keyboard("{Tab}");
+      await tab();
+      await tab();
 
       // set month to april
       await userEvent.keyboard("{Enter}");
@@ -237,7 +238,7 @@ describe("CalendarDate", () => {
       await userEvent.keyboard("{Enter}");
 
       // tab to grid
-      await userEvent.keyboard("{Tab}");
+      await tab();
 
       // navigate to 2. april thursday
       await userEvent.keyboard("{ArrowRight}");
@@ -262,6 +263,34 @@ describe("CalendarDate", () => {
 
       expect(spy.count).toBe(1);
       expect(calendar.value).toBe("2020-04-06");
+    });
+
+    // they're the user's own code, and may be slow
+    it("doesn't call isDateDisallowed or getDayParts again as focus moves within a month", async () => {
+      const calendar = await mount<InstanceType<typeof CalendarDate>>(
+        <Fixture value="2020-01-15" />,
+      );
+      const isDateDisallowed = createSpy(() => false);
+      const getDayParts = createSpy(() => "");
+      calendar.isDateDisallowed = isDateDisallowed;
+      calendar.getDayParts = getDayParts;
+      await nextFrame();
+      expect(isDateDisallowed.called).toBe(true);
+      expect(getDayParts.called).toBe(true);
+
+      const before = [isDateDisallowed.count, getDayParts.count];
+
+      // tab to grid
+      await tab();
+      await tab();
+      await tab();
+
+      await userEvent.keyboard("{ArrowRight}");
+      await userEvent.keyboard("{ArrowDown}");
+      await nextFrame();
+
+      expect(calendar.focusedDate).toBe("2020-01-23");
+      expect([isDateDisallowed.count, getDayParts.count]).toEqual(before);
     });
   });
 
@@ -297,9 +326,9 @@ describe("CalendarDate", () => {
         ];
 
         // tab to grid
-        await userEvent.keyboard("{Tab}");
-        await userEvent.keyboard("{Tab}");
-        await userEvent.keyboard("{Tab}");
+        await tab();
+        await tab();
+        await tab();
 
         // move to feb, within page
         await userEvent.keyboard("{PageDown}");
@@ -445,9 +474,9 @@ describe("CalendarDate", () => {
         ];
 
         // tab to grid
-        await userEvent.keyboard("{Tab}");
-        await userEvent.keyboard("{Tab}");
-        await userEvent.keyboard("{Tab}");
+        await tab();
+        await tab();
+        await tab();
 
         // move to feb, within page
         await userEvent.keyboard("{PageDown}");
@@ -653,6 +682,22 @@ describe("CalendarDate", () => {
       expect(target.value).toBe("2021-12-31");
     });
 
+    it("does not expose the events used by months", async () => {
+      const spy = createSpy<(e: Event) => void>();
+      const types = ["selectday", "hoverday", "focusday"];
+      const calendar = await mount(<Fixture value="2022-01-01" />);
+      const host = calendar.parentElement!;
+      types.forEach((type) => host.addEventListener(type, spy));
+
+      // this hovers the day too
+      await clickDay(getMonth(calendar), "12 January");
+
+      expect((calendar as InstanceType<typeof CalendarDate>).value).toBe(
+        "2022-01-12",
+      );
+      expect(spy.count).toBe(0);
+    });
+
     describe("pagechange", () => {
       type PageChangeSpy = (
         e: CustomEvent<{ start: Date; end: Date }>
@@ -693,9 +738,9 @@ describe("CalendarDate", () => {
         await mount(<Fixture value="2022-01-31" onpagechange={spy} />);
 
         // tab into grid, then arrow right to advance from Jan 31 -> Feb 1
-        await userEvent.keyboard("{Tab}");
-        await userEvent.keyboard("{Tab}");
-        await userEvent.keyboard("{Tab}");
+        await tab();
+        await tab();
+        await tab();
         await userEvent.keyboard("{ArrowRight}");
 
         expect(spy.count).toBe(1);
@@ -710,9 +755,9 @@ describe("CalendarDate", () => {
         await mount(<Fixture value="2022-01-10" onpagechange={spy} />);
 
         // tab into grid, then arrow right within January
-        await userEvent.keyboard("{Tab}");
-        await userEvent.keyboard("{Tab}");
-        await userEvent.keyboard("{Tab}");
+        await tab();
+        await tab();
+        await tab();
         await userEvent.keyboard("{ArrowRight}");
 
         expect(spy.called).toBe(false);
@@ -777,8 +822,8 @@ describe("CalendarDate", () => {
       );
 
       // tab to next page, click
-      await userEvent.keyboard("{Tab}");
-      await userEvent.keyboard("{Tab}");
+      await tab();
+      await tab();
       await userEvent.keyboard("{Enter}");
 
       const nextButton =
@@ -831,6 +876,30 @@ describe("CalendarDate", () => {
       await expect
         .element(nextMonthButton)
         .toHaveAttribute("aria-disabled", "true");
+    });
+
+    it("cannot move focus outside of min/max range with the keyboard", async () => {
+      const focused = "2020-01-03";
+      const spy = createSpy<(e: CustomEvent<Date>) => void>();
+      const calendar = await mount(
+        <Fixture
+          min={focused}
+          max={focused}
+          focusedDate={focused}
+          onfocusday={spy}
+        />,
+      );
+      const detail = () => spy.last[0].detail.toISOString().slice(0, 10);
+
+      getDayButton(getMonth(calendar), "3 January").focus();
+
+      await userEvent.keyboard("{ArrowLeft}");
+      expect(detail()).toBe(focused);
+      expect(calendar.focusedDate).toBe(focused);
+
+      await userEvent.keyboard("{ArrowRight}");
+      expect(detail()).toBe(focused);
+      expect(calendar.focusedDate).toBe(focused);
     });
   });
 
@@ -937,16 +1006,11 @@ describe("CalendarDate", () => {
       expect(calendar.focusedDate).toBe("2020-01-15");
     });
     describe("changing in the same task as the page", () => {
-      // A regression here loops forever in microtasks, which would hang the
-      // test run. Stubbing Atomico's update() breaks the loop so the test fails.
+      // counts focusday events. were the page and focused date to keep
+      // correcting each other, there would be many
       function guardAgainstLoop(calendar: HTMLElement) {
-        const spy = createSpy<(e: CustomEvent<Date>) => void>(() => {
-          if (spy.count > 50) {
-            (calendar as unknown as { update: () => Promise<void> }).update =
-              () => Promise.resolve();
-          }
-        });
-        calendar.addEventListener("focusday", spy as unknown as EventListener);
+        const spy = createSpy();
+        calendar.addEventListener("focusday", spy);
         return spy;
       }
 
@@ -1022,6 +1086,85 @@ describe("CalendarDate", () => {
         } finally {
           elsewhere.remove();
         }
+      });
+    });
+
+    // see https://github.com/WickyNilliams/cally/issues/137
+    describe("when the calendar is moved within the document", () => {
+      // somewhere else to put the calendar, cleaned up along with the fixture
+      function moveElsewhere(calendar: Element) {
+        const elsewhere = document.createElement("div");
+        calendar.after(elsewhere);
+        elsewhere.append(calendar);
+      }
+
+      it("can be changed to another page in the same task", async () => {
+        const pagechange = createSpy();
+        const focusday = createSpy();
+        const calendar = await mount(
+          <Fixture
+            focusedDate="2026-10-15"
+            onpagechange={pagechange}
+            onfocusday={focusday}
+          />,
+        );
+
+        moveElsewhere(calendar);
+        calendar.focusedDate = "2027-03-10";
+        await nextFrame();
+
+        const month = getMonth(calendar);
+        expect(getCalendarHeading(calendar)).toEqual("March 2027");
+        expect(getMonthHeading(month)).toEqual("March");
+        expect(calendar.focusedDate).toBe("2027-03-10");
+        await expect
+          .element(page.elementLocator(getDayButton(month, "10 March")))
+          .toHaveAttribute("tabindex", "0");
+
+        // the page follows the focused date, and nothing more
+        expect(pagechange.count).toBe(1);
+        expect(focusday.called).toBe(false);
+      });
+
+      it("can be changed back after the user has paged away", async () => {
+        const pagechange = createSpy();
+        const focusday = createSpy();
+        const calendar = await mount(<Fixture focusedDate="2026-10-15" />);
+
+        await getNextPageButton(calendar).click();
+        await getNextPageButton(calendar).click();
+        expect(getCalendarHeading(calendar)).toEqual("December 2026");
+
+        calendar.addEventListener("pagechange", pagechange);
+        calendar.addEventListener("focusday", focusday);
+
+        moveElsewhere(calendar);
+        calendar.focusedDate = "2026-10-15";
+        await nextFrame();
+
+        expect(getCalendarHeading(calendar)).toEqual("October 2026");
+        expect(getMonthHeading(getMonth(calendar))).toEqual("October");
+        expect(calendar.focusedDate).toBe("2026-10-15");
+        expect(pagechange.count).toBe(1);
+        expect(focusday.called).toBe(false);
+      });
+
+      it("stays on the same page if only moved", async () => {
+        const pagechange = createSpy();
+        const focusday = createSpy();
+        const calendar = await mount(<Fixture focusedDate="2026-10-15" />);
+
+        await getNextPageButton(calendar).click();
+        calendar.addEventListener("pagechange", pagechange);
+        calendar.addEventListener("focusday", focusday);
+
+        moveElsewhere(calendar);
+        await nextFrame();
+
+        expect(getCalendarHeading(calendar)).toEqual("November 2026");
+        expect(calendar.focusedDate).toBe("2026-11-15");
+        expect(pagechange.called).toBe(false);
+        expect(focusday.called).toBe(false);
       });
     });
   });
@@ -1106,6 +1249,18 @@ describe("CalendarDate", () => {
   });
 
   describe("focus()", () => {
+    it("can focus a day without scrolling to it", async () => {
+      const calendar = await mount(<Fixture value="2020-01-01" />);
+      calendar.style.marginBlockStart = "5000px";
+
+      calendar.focus({ preventScroll: true });
+      expect(getDayButton(getMonth(calendar), "1 January")).toBeActiveElement();
+      // not all browsers scroll straight away
+      await nextFrame();
+      await nextFrame();
+      expect(window.scrollY).toBe(0);
+    });
+
     it("allows targeting different elements", async () => {
       const calendar = await mount(<Fixture value="2020-01-01" />);
       const day = getDayButton(getMonth(calendar), "1 January");
@@ -1137,7 +1292,7 @@ describe("CalendarDate", () => {
 
     const calendar = await mount(<Fixture value="2020-01-01" />);
     calendar.getDayParts = function getDayParts(date: Date) {
-      const d = PlainDate.from(date).toString();
+      const d = date.toISOString().slice(0, 10);
 
       if (available.has(d)) return "available";
       if (almostGone.has(d)) return "almost-gone";
@@ -1161,5 +1316,27 @@ describe("CalendarDate", () => {
     ].forEach((day) => {
       expect(day).toHavePart("almost-gone");
     });
+  });
+
+  // they're the user's own code, and may be slow
+  it("doesn't call isDateDisallowed or getDayParts again to move focus within a month", async () => {
+    const isDateDisallowed = createSpy(() => false);
+    const getDayParts = createSpy(() => "");
+    const calendar = await mount(<Fixture value="2020-01-15" />);
+    calendar.isDateDisallowed = isDateDisallowed;
+    calendar.getDayParts = getDayParts;
+    await nextFrame();
+
+    const month = getMonth(calendar);
+    getDayButton(month, "15 January").focus();
+    const before = [isDateDisallowed.count, getDayParts.count];
+
+    await userEvent.keyboard("{ArrowRight}");
+    await nextFrame();
+
+    await expect
+      .element(page.elementLocator(getDayButton(month, "16 January")))
+      .toHaveAttribute("tabindex", "0");
+    expect([isDateDisallowed.count, getDayParts.count]).toEqual(before);
   });
 });

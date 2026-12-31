@@ -1,6 +1,6 @@
+/** @jsxImportSource test-jsx */
 import { describe, it, expect } from "vitest";
 import { userEvent, page } from "vitest/browser";
-import type { VNodeAny } from "atomico/types/vnode";
 import {
   clickDay,
   createSpy,
@@ -11,9 +11,12 @@ import {
   getPrevPageButton,
   getSelectedDays,
   mount,
+  nextFrame,
+  tab,
 } from "../utils/test.js";
 
 import { CalendarMonth } from "../calendar-month/calendar-month.js";
+import { CalendarSelectMonth } from "../calendar-year-month/calendar-select-month.js";
 import { CalendarRange } from "./calendar-range.js";
 
 type TestProps = {
@@ -28,10 +31,10 @@ type TestProps = {
   tentative?: string;
   focusedDate?: string;
   months?: number;
-  children?: VNodeAny;
+  children?: Element;
 };
 
-function Fixture({ children, ...props }: Partial<TestProps>): VNodeAny {
+function Fixture({ children, ...props }: Partial<TestProps>): Element {
   return (
     <CalendarRange {...props} locale="en-GB">
       {children ?? <CalendarMonth />}
@@ -94,8 +97,8 @@ describe("CalendarRange", () => {
       await mount(<Fixture value="2020-01-01/2020-01-01" onchange={spy} />);
 
       // tab to next page
-      await userEvent.keyboard("{Tab}");
-      await userEvent.keyboard("{Tab}");
+      await tab();
+      await tab();
 
       // set month to april
       await userEvent.keyboard("{Enter}");
@@ -103,7 +106,7 @@ describe("CalendarRange", () => {
       await userEvent.keyboard("{Enter}");
 
       // tab to grid
-      await userEvent.keyboard("{Tab}");
+      await tab();
 
       // select 19th of month
       await userEvent.keyboard("{ArrowDown}");
@@ -129,8 +132,8 @@ describe("CalendarRange", () => {
       await mount(<Fixture value="2020-01-01/2020-01-01" onchange={spy} />);
 
       // tab to next page
-      await userEvent.keyboard("{Tab}");
-      await userEvent.keyboard("{Tab}");
+      await tab();
+      await tab();
 
       // set month to april
       await userEvent.keyboard("{Enter}");
@@ -138,7 +141,7 @@ describe("CalendarRange", () => {
       await userEvent.keyboard("{Enter}");
 
       // tab to grid
-      await userEvent.keyboard("{Tab}");
+      await tab();
 
       // select 22nd of month
       await userEvent.keyboard("{ArrowDown}");
@@ -258,10 +261,128 @@ describe("CalendarRange", () => {
       expect(before[1]!).toHavePart("range-end");
 
       calendar.tentative = "";
-      await calendar.updated;
+      await nextFrame();
 
       const after = getSelectedDays(month);
       expect(after.length).toBe(0);
+    });
+
+    it("ignores a day hovered for an earlier tentative date", async () => {
+      const calendar = await mount<InstanceType<typeof CalendarRange>>(
+        <Fixture focusedDate="2024-04-01" />,
+      );
+      const month = getMonth(calendar);
+
+      await clickDay(month, "10 April");
+      await userEvent.keyboard("{ArrowRight}{ArrowRight}");
+      expect(getSelectedDays(month).length).toBe(3);
+
+      // changed from outside, while 12 April is hovered
+      calendar.tentative = "2024-04-20";
+      await nextFrame();
+
+      expect(getSelectedDays(month).length).toBe(1);
+      expect(getDayButton(month, "20 April")).toHavePart("range-start");
+      expect(getDayButton(month, "20 April")).toHavePart("range-end");
+
+      // and cleared, then set back to the date it was hovered for
+      calendar.tentative = "";
+      await nextFrame();
+      calendar.tentative = "2024-04-10";
+      await nextFrame();
+
+      expect(getSelectedDays(month).length).toBe(1);
+      expect(getDayButton(month, "10 April")).toHavePart("range-start");
+      expect(getDayButton(month, "10 April")).toHavePart("range-end");
+    });
+
+    // they're the user's own code, and may be slow
+    it("doesn't call isDateDisallowed or getDayParts again as days are hovered", async () => {
+      const calendar = await mount<InstanceType<typeof CalendarRange>>(
+        <Fixture focusedDate="2024-04-10" tentative="2024-04-05" />,
+      );
+      const isDateDisallowed = createSpy(() => false);
+      const getDayParts = createSpy(() => "custom");
+      calendar.isDateDisallowed = isDateDisallowed;
+      calendar.getDayParts = getDayParts;
+      await nextFrame();
+
+      const month = getMonth(calendar);
+      const before = [isDateDisallowed.count, getDayParts.count];
+
+      for (const label of ["12 April", "13 April"]) {
+        const day = getDayButton(month, label);
+        await userEvent.hover(day);
+        await nextFrame();
+        expect(day).toHavePart("range-end");
+        expect(day).toHavePart("custom");
+      }
+
+      expect([isDateDisallowed.count, getDayParts.count]).toEqual(before);
+    });
+
+    it("stays selected when something else about its days changes", async () => {
+      const calendar = await mount<InstanceType<typeof CalendarRange>>(
+        <Fixture value="2024-04-05/2024-04-07" />,
+      );
+      const month = getMonth(calendar);
+      calendar.today = "2024-04-06";
+      calendar.getDayParts = () => "custom";
+      await nextFrame();
+
+      const day = getDayButton(month, "6 April");
+      expect(getSelectedDays(month).length).toBe(3);
+      expect(day).toHavePart("range-inner");
+      expect(day).toHavePart("today");
+      expect(day).toHavePart("custom");
+    });
+
+    it("stays within max when navigating past it with the keyboard", async () => {
+      const calendar = await mount(
+        <Fixture
+          focusedDate="2024-04-10"
+          tentative="2024-04-05"
+          max="2024-04-10"
+        />,
+      );
+      const month = getMonth(calendar);
+
+      getDayButton(month, "10 April").focus();
+      await userEvent.keyboard("{ArrowRight}");
+      await nextFrame();
+
+      expect(getSelectedDays(month).length).toBe(6);
+      expect(getDayButton(month, "10 April")).toHavePart("range-end");
+      expect(getDayButton(month, "11 April")).not.toHavePart("range-end");
+    });
+
+    it("stays within max when choosing a month past it", async () => {
+      const calendar = await mount(
+        <Fixture
+          focusedDate="2024-04-20"
+          tentative="2024-05-05"
+          max="2024-05-10"
+        >
+          <div>
+            <CalendarSelectMonth />
+            <CalendarMonth />
+          </div>
+        </Fixture>,
+      );
+      const select = calendar
+        .querySelector("calendar-select-month")!
+        .shadowRoot!.querySelector("select")!;
+
+      // a different day will end up under the pointer, if it was left over one
+      await userEvent.unhover(calendar);
+
+      // 20 May is after max
+      await userEvent.selectOptions(select, "5");
+      await nextFrame();
+
+      const month = getMonth(calendar);
+      expect(getSelectedDays(month).length).toBe(6);
+      expect(getDayButton(month, "10 May")).toHavePart("range-end");
     });
   });
 

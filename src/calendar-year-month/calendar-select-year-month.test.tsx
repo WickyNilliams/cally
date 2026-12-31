@@ -1,4 +1,4 @@
-import type { VNodeAny } from "atomico/types/vnode";
+/** @jsxImportSource test-jsx */
 import { describe, it, expect } from "vitest";
 import { userEvent, page } from "vitest/browser";
 import { CalendarDate } from "../calendar-date/calendar-date";
@@ -6,9 +6,11 @@ import { CalendarMonth } from "../calendar-month/calendar-month";
 import { CalendarSelectMonth } from "./calendar-select-month";
 import { CalendarSelectYear } from "./calendar-select-year";
 import {
+  createSpy,
   getCalendarHeading,
   getNextPageButton,
   mount,
+  nextFrame,
   type CalendarInstance,
 } from "../utils/test";
 
@@ -18,6 +20,7 @@ type TestProps = {
   value: string;
   maxYears: number;
   formatMonth: "long" | "short";
+  locale: string;
 };
 
 function Fixture({
@@ -26,9 +29,10 @@ function Fixture({
   max,
   maxYears,
   formatMonth,
-}: Partial<TestProps>): VNodeAny {
+  locale = "en-GB",
+}: Partial<TestProps>): Element {
   return (
-    <CalendarDate value={value} min={min} max={max} locale="en-GB">
+    <CalendarDate value={value} min={min} max={max} locale={locale}>
       <CalendarSelectMonth formatMonth={formatMonth} />
       <CalendarSelectYear maxYears={maxYears} />
       <CalendarMonth />
@@ -88,6 +92,44 @@ describe("CalendarSelectMonth / CalendarSelectYear", () => {
 
     expect(yearSelect.value).toBe("2026");
     expect(getCalendarHeading(calendar)).toEqual("December 2026");
+  });
+
+  it("keeps the focused date within min and max", async () => {
+    const calendar = await mount(
+      <Fixture value="2025-12-15" max="2026-03-01" />,
+    );
+    const focusday = createSpy<(e: Event) => void>();
+    calendar.addEventListener("focusday", focusday);
+
+    // 2026 can be chosen, but 15 December 2026 is after max
+    await userEvent.selectOptions(getYearSelect(calendar), "2026");
+
+    const detail = (focusday.last[0] as CustomEvent<Date>).detail;
+    expect(calendar.focusedDate).toBe("2026-03-01");
+    expect(detail.toISOString().slice(0, 10)).toBe("2026-03-01");
+  });
+
+  it("leaves its options alone when they stay the same", async () => {
+    const calendar = await mount(<Fixture value="2025-12-15" />);
+    const changes: MutationRecord[] = [];
+    const observer = new MutationObserver((list) => changes.push(...list));
+    [getMonthSelect(calendar), getYearSelect(calendar)].forEach((select) =>
+      observer.observe(select, {
+        attributes: true,
+        childList: true,
+        subtree: true,
+      }),
+    );
+
+    calendar.focusedDate = "2025-12-16";
+    await nextFrame();
+    expect(changes.length).toBe(0);
+
+    // the years are centered around the focused one
+    calendar.focusedDate = "2026-12-16";
+    await nextFrame();
+    expect(changes.length).toBeGreaterThan(0);
+    observer.disconnect();
   });
 
   it("handles min and max dates", async () => {
@@ -205,8 +247,9 @@ describe("CalendarSelectMonth / CalendarSelectYear", () => {
   });
 
   it("can render month names in short format", async () => {
+    // browsers differ on whether september is "Sep" or "Sept" in en-GB
     const calendar = await mount(
-      <Fixture value="2025-12-15" formatMonth="short" />,
+      <Fixture value="2025-12-15" formatMonth="short" locale="en-US" />,
     );
 
     const monthSelect = getMonthSelect(calendar);
@@ -219,7 +262,7 @@ describe("CalendarSelectMonth / CalendarSelectYear", () => {
       "Jun",
       "Jul",
       "Aug",
-      "Sept",
+      "Sep",
       "Oct",
       "Nov",
       "Dec",

@@ -1,6 +1,6 @@
+/** @jsxImportSource test-jsx */
 import { describe, it, expect } from "vitest";
 import { userEvent, page } from "vitest/browser";
-import type { VNodeAny } from "atomico/types/vnode";
 import {
   clickDay,
   createSpy,
@@ -10,6 +10,7 @@ import {
   getNextPageButton,
   getPrevPageButton,
   mount,
+  tab,
 } from "../utils/test.js";
 
 import { CalendarMonth } from "../calendar-month/calendar-month.js";
@@ -23,10 +24,10 @@ type TestProps = {
   max: string;
   today: string;
   months?: number;
-  children?: VNodeAny;
+  children?: Element;
 };
 
-function Fixture({ children, ...props }: Partial<TestProps>): VNodeAny {
+function Fixture({ children, ...props }: Partial<TestProps>): Element {
   return (
     <CalendarMulti {...props} locale="en-GB">
       {children ?? <CalendarMonth />}
@@ -78,8 +79,8 @@ describe("CalendarMulti", () => {
       await mount(<Fixture value="2020-01-01 2020-01-03" onchange={spy} />);
 
       // tab to next page
-      await userEvent.keyboard("{Tab}");
-      await userEvent.keyboard("{Tab}");
+      await tab();
+      await tab();
 
       // set month to april
       await userEvent.keyboard("{Enter}");
@@ -87,7 +88,7 @@ describe("CalendarMulti", () => {
       await userEvent.keyboard("{Enter}");
 
       // tab to grid
-      await userEvent.keyboard("{Tab}");
+      await tab();
 
       // select 19th of month
       await userEvent.keyboard("{ArrowDown}");
