@@ -51,9 +51,6 @@ const weekday = (
   </th>
 );
 
-// sunday is 7 in ISO numbering. 0 is still given until v1, for compatibility
-const dayPart = (day: number) => (day ? `day-${day}` : "day-0 day-7");
-
 /**
  * Connects or disconnects a node that was rendered up front
  */
@@ -209,7 +206,7 @@ export class CalendarMonth extends Base<MonthProps, {}, DayEvents> {
           isDisallowed,
           parts: [
             "button day",
-            dayPart(asDate.getUTCDay()),
+            `day-${date.dayOfWeek}`,
             !isInMonth && "outside",
             isDisallowed && "disallowed",
             isToday && "today",
@@ -244,7 +241,7 @@ export class CalendarMonth extends Base<MonthProps, {}, DayEvents> {
       const visible = getDayNames(formatWeekday.value, first, locale.value);
 
       weekdays.forEach((th, i) => {
-        setAttr(th, "part", `th weekday day ${dayPart((i + first) % 7)}`);
+        setAttr(th, "part", `th weekday day day-${((i + first - 1) % 7) + 1}`);
         setText(th.children[0]!, long[i]!);
         setText(th.children[1]!, visible[i]!);
       });

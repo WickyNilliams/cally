@@ -1,25 +1,7 @@
 import { PlainDate, type PlainYearMonth } from "./temporal.js";
 
-/**
- * ISO day of week, Monday is 1 and Sunday is 7.
- * `0` for Sunday is deprecated and will be removed in v1.
- */
-export type DaysOfWeek = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7;
-
-let warned = false;
-
-/**
- * Maps ISO day of week to JS day of week. Warns once if legacy `0` is used.
- */
-export function normalizeFirstDayOfWeek(day: DaysOfWeek): DaysOfWeek {
-  if (day === 0 && !warned) {
-    warned = true;
-    console.warn(
-      "[cally] Using 0 for Sunday in firstDayOfWeek is deprecated and will be removed in v1. Use 7 instead."
-    );
-  }
-  return day === 7 ? 0 : day;
-}
+/** ISO day of week, Monday is 1 and Sunday is 7 */
+export type DaysOfWeek = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 
 export function getToday() {
   const d = new Date();
@@ -42,17 +24,16 @@ export function getWeekNumber(start: Date): number {
 
 export function startOfWeek(
   date: PlainDate,
-  firstDayOfWeek: DaysOfWeek = 0
+  firstDayOfWeek: DaysOfWeek
 ): PlainDate {
-  const day = toDate(date).getUTCDay();
-  const diff = (day < firstDayOfWeek ? 7 : 0) + day - firstDayOfWeek;
+  const diff = (date.dayOfWeek - firstDayOfWeek + 7) % 7;
 
   return date.add({ days: -diff });
 }
 
 export function endOfWeek(
   date: PlainDate,
-  firstDayOfWeek: DaysOfWeek = 0
+  firstDayOfWeek: DaysOfWeek
 ): PlainDate {
   return startOfWeek(date, firstDayOfWeek).add({ days: 6 });
 }
@@ -92,7 +73,7 @@ type Week = [
  */
 export function getViewOfMonth(
   yearMonth: PlainYearMonth,
-  firstDayOfWeek: DaysOfWeek = 0
+  firstDayOfWeek: DaysOfWeek
 ): Week[] {
   let start = startOfWeek(yearMonth.toPlainDate({ day: 1 }), firstDayOfWeek);
   const end = endOfWeek(endOfMonth(yearMonth), firstDayOfWeek);
@@ -154,13 +135,12 @@ export function getDayNames(
   locale?: string,
 ): string[] {
   const formatter = getFormatter({ weekday }, locale);
+  // any week will do
+  const start = startOfWeek(getToday(), firstDayOfWeek);
   const days = [];
-  const day = new Date();
 
   for (let i = 0; i < 7; i++) {
-    const index = (day.getUTCDay() - firstDayOfWeek + 7) % 7;
-    days[index] = formatter.format(day);
-    day.setUTCDate(day.getUTCDate() + 1);
+    days.push(formatter.format(toDate(start.add({ days: i }))));
   }
 
   return days;
