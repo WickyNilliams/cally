@@ -4,6 +4,7 @@ import { CalendarDate } from "../calendar-date/calendar-date.js";
 import { CalendarMonth } from "../calendar-month/calendar-month.js";
 import { CalendarHeading } from "../calendar-heading/calendar-heading.js";
 import { CalendarRange } from "../calendar-range/calendar-range.js";
+import { getToday } from "./date.js";
 import {
   fixture,
   getCalendarHeading,
@@ -167,7 +168,7 @@ describe("context", () => {
 
       host.append(heading);
       await nextFrame();
-      expect(text(heading)).toEqual(`${new Date().getUTCFullYear()}`);
+      expect(text(heading)).toEqual(`${getToday().year}`);
     });
   });
 });
