@@ -372,6 +372,9 @@ describe("CalendarRange", () => {
         .querySelector("calendar-select-month")!
         .shadowRoot!.querySelector("select")!;
 
+      // a different day will end up under the pointer, if it was left over one
+      await userEvent.unhover(calendar);
+
       // 20 May is after max
       await userEvent.selectOptions(select, "5");
       await nextFrame();
