@@ -264,6 +264,34 @@ describe("CalendarDate", () => {
       expect(spy.count).toBe(1);
       expect(calendar.value).toBe("2020-04-06");
     });
+
+    // they're the user's own code, and may be slow
+    it("doesn't call isDateDisallowed or getDayParts again as focus moves within a month", async () => {
+      const calendar = await mount<InstanceType<typeof CalendarDate>>(
+        <Fixture value="2020-01-15" />,
+      );
+      const isDateDisallowed = createSpy(() => false);
+      const getDayParts = createSpy(() => "");
+      calendar.isDateDisallowed = isDateDisallowed;
+      calendar.getDayParts = getDayParts;
+      await nextFrame();
+      expect(isDateDisallowed.called).toBe(true);
+      expect(getDayParts.called).toBe(true);
+
+      const before = [isDateDisallowed.count, getDayParts.count];
+
+      // tab to grid
+      await tab();
+      await tab();
+      await tab();
+
+      await userEvent.keyboard("{ArrowRight}");
+      await userEvent.keyboard("{ArrowDown}");
+      await nextFrame();
+
+      expect(calendar.focusedDate).toBe("2020-01-23");
+      expect([isDateDisallowed.count, getDayParts.count]).toEqual(before);
+    });
   });
 
   describe("page by", () => {
