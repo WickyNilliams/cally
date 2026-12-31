@@ -32,7 +32,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
-- `CalendarDateProps`, `CalendarRangeProps`, `CalendarMultiProps`, `CalendarMonthProps`, `CalendarHeadingProps`, `CalendarSelectMonthProps`, and `CalendarSelectYearProps` types. These had event listeners named in a way no framework uses, listed `focus` as a prop, and gave the wrong type for `<calendar-month>` events. Use `ReactProps`, `SvelteProps`, `VueProps`, or `PropsOf` instead, as described in the frameworks guide.
+- `CalendarDateProps`, `CalendarRangeProps`, `CalendarMultiProps`, `CalendarMonthProps`, `CalendarHeadingProps`, `CalendarSelectMonthProps`, and `CalendarSelectYearProps` types. These are superseded by `ReactProps`, `SvelteProps`, `VueProps`, and `PropsOf`.
 
 ## `0.10.1`
 
