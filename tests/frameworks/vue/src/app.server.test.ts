@@ -1,4 +1,6 @@
 import { expect, it } from "vitest";
+import { createSSRApp } from "vue";
+import { renderToString } from "vue/server-renderer";
 
 // vue can't render v-model on anything other than form elements on a server
 it("can't render v-model on a server", async () => {
@@ -7,9 +9,8 @@ it("can't render v-model on a server", async () => {
   );
 });
 
-// cally uses browser APIs, such as `document`, as soon as it is imported,
-// which don't exist on a server. once that is fixed,
-// this should render the app with `renderToString` from "vue/server-renderer"
-it("can't import cally on a server", async () => {
-  await expect(import("./AppListeners.vue")).rejects.toThrow(ReferenceError);
+it("can render listeners on a server", async () => {
+  const { default: App } = await import("./AppListeners.vue");
+
+  expect(await renderToString(createSSRApp(App))).toContain("<calendar-range");
 });
