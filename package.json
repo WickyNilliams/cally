@@ -11,6 +11,7 @@
   "module": "dist/index.js",
   "types": "dist/index.d.ts",
   "unpkg": "dist/cally.js",
+  "jsdelivr": "dist/cally.js",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
