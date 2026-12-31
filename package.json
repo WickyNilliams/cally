@@ -10,8 +10,8 @@
   ],
   "module": "dist/index.js",
   "types": "dist/index.d.ts",
-  "unpkg": "dist/cally.js",
-  "jsdelivr": "dist/cally.js",
+  "unpkg": "dist/cdn.js",
+  "jsdelivr": "dist/cdn.js",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",

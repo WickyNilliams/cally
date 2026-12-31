@@ -30,7 +30,7 @@ export default defineConfig(({ mode }) => {
       lib: {
         formats: ["es"],
         entry: standalone
-          ? { cally: "src/index.ts" }
+          ? { cdn: "src/index.ts" }
           : { index: "src/index.ts", ...components },
       },
       rollupOptions: {
