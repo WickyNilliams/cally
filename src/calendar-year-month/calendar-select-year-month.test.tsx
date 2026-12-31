@@ -20,6 +20,7 @@ type TestProps = {
   value: string;
   maxYears: number;
   formatMonth: "long" | "short";
+  locale: string;
 };
 
 function Fixture({
@@ -28,9 +29,10 @@ function Fixture({
   max,
   maxYears,
   formatMonth,
+  locale = "en-GB",
 }: Partial<TestProps>): Element {
   return (
-    <CalendarDate value={value} min={min} max={max} locale="en-GB">
+    <CalendarDate value={value} min={min} max={max} locale={locale}>
       <CalendarSelectMonth formatMonth={formatMonth} />
       <CalendarSelectYear maxYears={maxYears} />
       <CalendarMonth />
@@ -245,8 +247,9 @@ describe("CalendarSelectMonth / CalendarSelectYear", () => {
   });
 
   it("can render month names in short format", async () => {
+    // browsers differ on whether september is "Sep" or "Sept" in en-GB
     const calendar = await mount(
-      <Fixture value="2025-12-15" formatMonth="short" />,
+      <Fixture value="2025-12-15" formatMonth="short" locale="en-US" />,
     );
 
     const monthSelect = getMonthSelect(calendar);
@@ -259,7 +262,7 @@ describe("CalendarSelectMonth / CalendarSelectYear", () => {
       "Jun",
       "Jul",
       "Aug",
-      "Sept",
+      "Sep",
       "Oct",
       "Nov",
       "Dec",

@@ -13,6 +13,7 @@ import {
   getTodayButton,
   fixture,
   CalendarContext,
+  tab,
   type MonthInstance,
   type CalendarDateContext,
   type CalendarMultiContext,
@@ -306,7 +307,7 @@ describe("CalendarMonth", () => {
         <Fixture focusedDate={PlainDate.from("2020-04-19")} onfocusday={spy} />,
       );
 
-      await userEvent.keyboard("{Tab}");
+      await tab();
       await userEvent.keyboard("{Enter}");
 
       expect(spy.count).toBe(1);
@@ -323,7 +324,7 @@ describe("CalendarMonth", () => {
         />,
       );
 
-      await userEvent.keyboard("{Tab}");
+      await tab();
       await userEvent.keyboard("{Enter}");
 
       expect(spy.called).toBe(false);
@@ -335,7 +336,7 @@ describe("CalendarMonth", () => {
         <Fixture focusedDate={PlainDate.from("2020-04-19")} onfocusday={spy} />,
       );
 
-      await userEvent.keyboard("{Tab}");
+      await tab();
       await userEvent.keyboard("{ArrowLeft}");
 
       expect(spy.count).toBe(1);
@@ -348,7 +349,7 @@ describe("CalendarMonth", () => {
         <Fixture focusedDate={PlainDate.from("2020-04-19")} onfocusday={spy} />,
       );
 
-      await userEvent.keyboard("{Tab}");
+      await tab();
       await userEvent.keyboard("{ArrowRight}");
 
       expect(spy.count).toBe(1);
@@ -361,7 +362,7 @@ describe("CalendarMonth", () => {
         <Fixture focusedDate={PlainDate.from("2020-04-19")} onfocusday={spy} />,
       );
 
-      await userEvent.keyboard("{Tab}");
+      await tab();
       await userEvent.keyboard("{ArrowUp}");
 
       expect(spy.count).toBe(1);
@@ -374,7 +375,7 @@ describe("CalendarMonth", () => {
         <Fixture focusedDate={PlainDate.from("2020-04-19")} onfocusday={spy} />,
       );
 
-      await userEvent.keyboard("{Tab}");
+      await tab();
       await userEvent.keyboard("{ArrowDown}");
 
       expect(spy.count).toBe(1);
@@ -387,7 +388,7 @@ describe("CalendarMonth", () => {
         <Fixture focusedDate={PlainDate.from("2020-04-16")} onfocusday={spy} />,
       );
 
-      await userEvent.keyboard("{Tab}");
+      await tab();
       await userEvent.keyboard("{Home}");
 
       expect(spy.count).toBe(1);
@@ -400,7 +401,7 @@ describe("CalendarMonth", () => {
         <Fixture focusedDate={PlainDate.from("2020-04-16")} onfocusday={spy} />,
       );
 
-      await userEvent.keyboard("{Tab}");
+      await tab();
       await userEvent.keyboard("{End}");
 
       expect(spy.count).toBe(1);
@@ -413,7 +414,7 @@ describe("CalendarMonth", () => {
         <Fixture focusedDate={PlainDate.from("2020-04-19")} onfocusday={spy} />,
       );
 
-      await userEvent.keyboard("{Tab}");
+      await tab();
       await userEvent.keyboard("{PageUp}");
 
       expect(spy.count).toBe(1);
@@ -426,7 +427,7 @@ describe("CalendarMonth", () => {
         <Fixture focusedDate={PlainDate.from("2020-04-19")} onfocusday={spy} />,
       );
 
-      await userEvent.keyboard("{Tab}");
+      await tab();
       await userEvent.keyboard("{PageDown}");
 
       expect(spy.count).toBe(1);
@@ -439,7 +440,7 @@ describe("CalendarMonth", () => {
         <Fixture focusedDate={PlainDate.from("2020-04-19")} onfocusday={spy} />,
       );
 
-      await userEvent.keyboard("{Tab}");
+      await tab();
       await sendShiftPress("PageUp");
 
       expect(spy.count).toBe(1);
@@ -452,7 +453,7 @@ describe("CalendarMonth", () => {
         <Fixture focusedDate={PlainDate.from("2020-04-19")} onfocusday={spy} />,
       );
 
-      await userEvent.keyboard("{Tab}");
+      await tab();
       await userEvent.keyboard("{Shift>}");
       await userEvent.keyboard("{PageDown}");
       await userEvent.keyboard("{/Shift}");
@@ -471,7 +472,7 @@ describe("CalendarMonth", () => {
         />,
       );
 
-      await userEvent.keyboard("{Tab}");
+      await tab();
       await userEvent.keyboard("{ArrowRight}");
 
       expect(spy.count).toBe(1);
@@ -489,7 +490,7 @@ describe("CalendarMonth", () => {
           />,
         );
 
-        await userEvent.keyboard("{Tab}");
+        await tab();
         await userEvent.keyboard("{ArrowLeft}");
 
         expect(spy.count).toBe(1);
@@ -506,7 +507,7 @@ describe("CalendarMonth", () => {
           />,
         );
 
-        await userEvent.keyboard("{Tab}");
+        await tab();
         await userEvent.keyboard("{ArrowRight}");
 
         expect(spy.count).toBe(1);

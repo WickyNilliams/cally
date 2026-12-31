@@ -1,5 +1,5 @@
 import { afterEach, beforeEach } from "vitest";
-import { userEvent, page } from "vitest/browser";
+import { userEvent, page, server } from "vitest/browser";
 import type { CalendarDate } from "../calendar-date/calendar-date.js";
 import type { CalendarMonth } from "../calendar-month/calendar-month.js";
 import type { CalendarRange } from "../calendar-range/calendar-range.js";
@@ -19,11 +19,26 @@ export async function nextFrame() {
   );
 }
 
+// on a mac, safari only tabs to buttons if option is held, unless "keyboard
+// navigation" is enabled in the system's settings
+const skipsButtons =
+  server.browser === "webkit" && server.platform === "darwin";
+
+export async function tab() {
+  await userEvent.keyboard(skipsButtons ? "{Alt>}{Tab}{/Alt}" : "{Tab}");
+}
+
 let host: HTMLElement;
 
 beforeEach(() => {
   host = document.createElement("div");
   document.body.append(host);
+
+  // browsers tab from wherever was last clicked, which may since have been
+  // removed. so ensure that each test starts from the same place
+  host.tabIndex = -1;
+  host.focus();
+  host.blur();
 });
 
 afterEach(() => {

@@ -12,6 +12,7 @@ import {
   getSelectedDays,
   mount,
   nextFrame,
+  tab,
 } from "../utils/test.js";
 
 import { CalendarMonth } from "../calendar-month/calendar-month.js";
@@ -96,8 +97,8 @@ describe("CalendarRange", () => {
       await mount(<Fixture value="2020-01-01/2020-01-01" onchange={spy} />);
 
       // tab to next page
-      await userEvent.keyboard("{Tab}");
-      await userEvent.keyboard("{Tab}");
+      await tab();
+      await tab();
 
       // set month to april
       await userEvent.keyboard("{Enter}");
@@ -105,7 +106,7 @@ describe("CalendarRange", () => {
       await userEvent.keyboard("{Enter}");
 
       // tab to grid
-      await userEvent.keyboard("{Tab}");
+      await tab();
 
       // select 19th of month
       await userEvent.keyboard("{ArrowDown}");
@@ -131,8 +132,8 @@ describe("CalendarRange", () => {
       await mount(<Fixture value="2020-01-01/2020-01-01" onchange={spy} />);
 
       // tab to next page
-      await userEvent.keyboard("{Tab}");
-      await userEvent.keyboard("{Tab}");
+      await tab();
+      await tab();
 
       // set month to april
       await userEvent.keyboard("{Enter}");
@@ -140,7 +141,7 @@ describe("CalendarRange", () => {
       await userEvent.keyboard("{Enter}");
 
       // tab to grid
-      await userEvent.keyboard("{Tab}");
+      await tab();
 
       // select 22nd of month
       await userEvent.keyboard("{ArrowDown}");

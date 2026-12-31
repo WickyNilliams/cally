@@ -10,6 +10,7 @@ import {
   getNextPageButton,
   getPrevPageButton,
   mount,
+  tab,
 } from "../utils/test.js";
 
 import { CalendarMonth } from "../calendar-month/calendar-month.js";
@@ -78,8 +79,8 @@ describe("CalendarMulti", () => {
       await mount(<Fixture value="2020-01-01 2020-01-03" onchange={spy} />);
 
       // tab to next page
-      await userEvent.keyboard("{Tab}");
-      await userEvent.keyboard("{Tab}");
+      await tab();
+      await tab();
 
       // set month to april
       await userEvent.keyboard("{Enter}");
@@ -87,7 +88,7 @@ describe("CalendarMulti", () => {
       await userEvent.keyboard("{Enter}");
 
       // tab to grid
-      await userEvent.keyboard("{Tab}");
+      await tab();
 
       // select 19th of month
       await userEvent.keyboard("{ArrowDown}");

@@ -12,6 +12,7 @@ import {
   getPrevPageButton,
   mount,
   getCalendarHeading,
+  tab,
   type MonthInstance,
   sendShiftPress,
   getCalendarVisibleHeading,
@@ -166,8 +167,8 @@ describe("CalendarDate", () => {
       await mount(<Fixture value="2020-01-01" onchange={spy} />);
 
       // tab to next page
-      await userEvent.keyboard("{Tab}");
-      await userEvent.keyboard("{Tab}");
+      await tab();
+      await tab();
 
       // set month to april
       await userEvent.keyboard("{Enter}");
@@ -175,7 +176,7 @@ describe("CalendarDate", () => {
       await userEvent.keyboard("{Enter}");
 
       // tab to grid
-      await userEvent.keyboard("{Tab}");
+      await tab();
 
       // tab to grid, select 19th of month
       await userEvent.keyboard("{ArrowDown}");
@@ -194,14 +195,14 @@ describe("CalendarDate", () => {
       const spy = createSpy();
       await mount(<Fixture value="2019-05-01" onchange={spy} />);
 
-      await userEvent.keyboard("{Tab}");
+      await tab();
 
       // set month to April
       await userEvent.keyboard("{Enter}");
 
       // tab to grid
-      await userEvent.keyboard("{Tab}");
-      await userEvent.keyboard("{Tab}");
+      await tab();
+      await tab();
 
       // select date 19th of month
       await userEvent.keyboard("{ArrowDown}");
@@ -228,8 +229,8 @@ describe("CalendarDate", () => {
       };
 
       // tab to next page button
-      await userEvent.keyboard("{Tab}");
-      await userEvent.keyboard("{Tab}");
+      await tab();
+      await tab();
 
       // set month to april
       await userEvent.keyboard("{Enter}");
@@ -237,7 +238,7 @@ describe("CalendarDate", () => {
       await userEvent.keyboard("{Enter}");
 
       // tab to grid
-      await userEvent.keyboard("{Tab}");
+      await tab();
 
       // navigate to 2. april thursday
       await userEvent.keyboard("{ArrowRight}");
@@ -297,9 +298,9 @@ describe("CalendarDate", () => {
         ];
 
         // tab to grid
-        await userEvent.keyboard("{Tab}");
-        await userEvent.keyboard("{Tab}");
-        await userEvent.keyboard("{Tab}");
+        await tab();
+        await tab();
+        await tab();
 
         // move to feb, within page
         await userEvent.keyboard("{PageDown}");
@@ -445,9 +446,9 @@ describe("CalendarDate", () => {
         ];
 
         // tab to grid
-        await userEvent.keyboard("{Tab}");
-        await userEvent.keyboard("{Tab}");
-        await userEvent.keyboard("{Tab}");
+        await tab();
+        await tab();
+        await tab();
 
         // move to feb, within page
         await userEvent.keyboard("{PageDown}");
@@ -709,9 +710,9 @@ describe("CalendarDate", () => {
         await mount(<Fixture value="2022-01-31" onpagechange={spy} />);
 
         // tab into grid, then arrow right to advance from Jan 31 -> Feb 1
-        await userEvent.keyboard("{Tab}");
-        await userEvent.keyboard("{Tab}");
-        await userEvent.keyboard("{Tab}");
+        await tab();
+        await tab();
+        await tab();
         await userEvent.keyboard("{ArrowRight}");
 
         expect(spy.count).toBe(1);
@@ -726,9 +727,9 @@ describe("CalendarDate", () => {
         await mount(<Fixture value="2022-01-10" onpagechange={spy} />);
 
         // tab into grid, then arrow right within January
-        await userEvent.keyboard("{Tab}");
-        await userEvent.keyboard("{Tab}");
-        await userEvent.keyboard("{Tab}");
+        await tab();
+        await tab();
+        await tab();
         await userEvent.keyboard("{ArrowRight}");
 
         expect(spy.called).toBe(false);
@@ -793,8 +794,8 @@ describe("CalendarDate", () => {
       );
 
       // tab to next page, click
-      await userEvent.keyboard("{Tab}");
-      await userEvent.keyboard("{Tab}");
+      await tab();
+      await tab();
       await userEvent.keyboard("{Enter}");
 
       const nextButton =
