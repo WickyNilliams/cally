@@ -1,5 +1,5 @@
 import type { PropDefs } from "../utils/base.js";
-import { getFormatter } from "../utils/date.js";
+import { getFormatter, toDate } from "../utils/date.js";
 import { PlainYearMonth } from "../utils/temporal.js";
 import type { CalendarContextValue } from "../calendar-base/calendar-context.js";
 import { SelectBase, selectTemplate } from "./calendar-year-month-base.js";
@@ -27,15 +27,12 @@ export class CalendarSelectMonth extends SelectBase<SelectMonthProps> {
   }: CalendarContextValue) {
     const { year } = focusedDate.value;
     const formatter = getFormatter({ month: this.formatMonth }, locale.value);
-    const day = new Date();
-    day.setUTCDate(1);
 
     return Array.from({ length: 12 }, (_, i) => {
       const yearMonth = new PlainYearMonth(year, i + 1);
-      day.setUTCMonth(i);
 
       return {
-        label: formatter.format(day),
+        label: formatter.format(toDate(yearMonth)),
         value: `${i + 1}`,
         disabled:
           (min.value != null &&
