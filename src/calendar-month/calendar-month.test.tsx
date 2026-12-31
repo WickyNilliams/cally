@@ -41,10 +41,8 @@ interface DateTestProps extends TestPropsBase, CalendarDateContext {}
 interface RangeTestProps extends TestPropsBase, CalendarRangeContext {}
 interface MultiTestProps extends TestPropsBase, CalendarMultiContext {}
 
-const isWeekend = (date: DateLike) => {
-  const day = toDate(date).getUTCDay();
-  return day === 0 || day === 6;
-};
+const isWeekend = ({ year, month, day }: DateLike) =>
+  new PlainDate(year, month, day).dayOfWeek >= 6;
 
 function getWeekNumbers(month: MonthInstance) {
   const grid = getGrid(month);

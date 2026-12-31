@@ -20,7 +20,7 @@ import {
 import { CalendarMonth } from "../calendar-month/calendar-month.js";
 import type { Pagination } from "../calendar-base/calendar-base.js";
 import { CalendarDate } from "./calendar-date.js";
-import { PlainYearMonth } from "../utils/temporal.js";
+import { PlainDate, PlainYearMonth } from "../utils/temporal.js";
 import {
   getToday,
   toDate,
@@ -229,9 +229,8 @@ describe("CalendarDate", () => {
       );
 
       // disable weekends
-      calendar.isDateDisallowed = function isWeekend(date) {
-        const day = toDate(date).getUTCDay();
-        return day === 0 || day === 6;
+      calendar.isDateDisallowed = function isWeekend({ year, month, day }) {
+        return new PlainDate(year, month, day).dayOfWeek >= 6;
       };
 
       // tab to next page button
@@ -1320,8 +1319,8 @@ describe("CalendarDate", () => {
     const almostGone = new Set(["2020-01-13", "2020-01-14"]);
 
     const calendar = await mount(<Fixture value="2020-01-01" />);
-    calendar.getDayParts = function getDayParts(date) {
-      const d = toDate(date).toISOString().slice(0, 10);
+    calendar.getDayParts = function getDayParts({ year, month, day }) {
+      const d = new PlainDate(year, month, day).toString();
 
       if (available.has(d)) return "available";
       if (almostGone.has(d)) return "almost-gone";
