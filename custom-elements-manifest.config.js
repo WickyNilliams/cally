@@ -1,5 +1,7 @@
 import cally from "./cem-plugin.js";
 
+const { plugin, overrideModuleCreation } = cally();
+
 export default {
   globs: ["src/**/*.{ts,tsx}"],
   exclude: [
@@ -9,5 +11,8 @@ export default {
     "src/utils/jsx-static/**",
   ],
   outdir: "dist",
-  plugins: [cally()],
+  // the path to the manifest is already in package.json
+  packagejson: false,
+  overrideModuleCreation,
+  plugins: [plugin],
 };

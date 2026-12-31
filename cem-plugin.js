@@ -1,4 +1,3 @@
-import ts from "typescript";
 import fs from "fs";
 import path from "path";
 
@@ -21,20 +20,35 @@ import path from "path";
  * Only what defines an element ends up in the manifest. Base classes and
  * internals are left out, and each element is described in full.
  *
- * @returns {import("@custom-elements-manifest/analyzer").Plugin}
+ * The analyzer has no type checker by default, so `overrideModuleCreation` must
+ * be given to it along with the plugin. Both then share the same program, and
+ * the analyzer's own version of TypeScript.
  */
 export default function cally({ tsconfig = "tsconfig.json" } = {}) {
   const root = process.cwd();
   const src = path.join(root, "src") + path.sep;
 
-  const config = ts.readConfigFile(tsconfig, ts.sys.readFile);
-  const { fileNames, options } = ts.parseJsonConfigFileContent(
-    config.config,
-    ts.sys,
-    root,
-  );
-  const program = ts.createProgram(fileNames, options);
-  const checker = program.getTypeChecker();
+  let ts;
+  let checker;
+  let sourceFiles;
+
+  function overrideModuleCreation({ ts: typescript, globs }) {
+    ts = typescript;
+
+    const { config } = ts.readConfigFile(tsconfig, ts.sys.readFile);
+    const { fileNames, options } = ts.parseJsonConfigFileContent(
+      config,
+      ts.sys,
+      root,
+    );
+    const program = ts.createProgram(fileNames, options);
+    checker = program.getTypeChecker();
+    sourceFiles = globs.map((file) =>
+      program.getSourceFile(path.resolve(root, file)),
+    );
+
+    return sourceFiles;
+  }
 
   const isOurs = (symbol) =>
     symbol?.declarations?.some((d) =>
@@ -226,27 +240,18 @@ export default function cally({ tsconfig = "tsconfig.json" } = {}) {
   const nonEmpty = (array) => (array?.length ? array : undefined);
   const toAttr = (name) => name.replace(/[A-Z]/g, "-$&").toLowerCase();
 
-  return {
+  const plugin = {
     name: "cally",
 
     packageLinkPhase({ customElementsManifest: manifest }) {
       const errors = [];
       const modules = [];
 
-      for (const sf of program.getSourceFiles()) {
-        if (
-          !sf.fileName.startsWith(src) ||
-          sf.isDeclarationFile ||
-          /\.test\.|\/utils\/test/.test(sf.fileName)
-        ) {
-          continue;
-        }
-
+      for (const sf of sourceFiles) {
         for (const { className, tagName } of definitionsIn(sf)) {
           const fail = (message) => errors.push(`<${tagName}>: ${message}`);
-          const modulePath = path.relative(root, sf.fileName);
           const analyzed = manifest.modules
-            .find((m) => m.path === modulePath)
+            .find((m) => m.path === sf.fileName)
             ?.declarations?.find((d) => d.name === className);
 
           const classDecl = sf.statements.find(
@@ -387,11 +392,10 @@ export default function cally({ tsconfig = "tsconfig.json" } = {}) {
             });
 
           // slots, parts and custom properties are checked against the source
-          const chain = chainOf(classDecl).map((decl) => decl.getSourceFile());
-          const template = templateOf(chain);
+          const template = templateOf(files);
           const slots = (analyzed?.slots ?? []).map(strip);
           const cssParts = (analyzed?.cssParts ?? []).map(strip);
-          const declared = cssPropertiesOf(chain);
+          const declared = cssPropertiesOf(files);
           const cssProperties = (analyzed?.cssProperties ?? []).map((prop) => ({
             ...strip(prop),
             default: declared.get(prop.name),
@@ -472,4 +476,6 @@ export default function cally({ tsconfig = "tsconfig.json" } = {}) {
       }
     },
   };
+
+  return { plugin, overrideModuleCreation };
 }
