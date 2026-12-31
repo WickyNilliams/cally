@@ -1,0 +1,197 @@
+---
+// renders a component's API, as described by the manifest. a section is only
+// shown if there is something in it. each has a slot, for prose to introduce it
+import Heading from "./Heading.astro";
+import Table from "./Table.astro";
+import { getComponent, type ApiItem } from "../api";
+
+interface Props {
+  tag: string;
+}
+
+const { tag } = Astro.props;
+const {
+  members = [],
+  events = [],
+  cssProperties = [],
+  cssParts = [],
+  slots = [],
+} = getComponent(tag);
+
+const props = members.filter((member) => member.kind === "field");
+const methods = members.filter((member) => member.kind === "method");
+
+// prose for a section which isn't shown would otherwise go unseen
+const sections = {
+  props,
+  events,
+  methods,
+  cssprops: cssProperties,
+  parts: cssParts,
+  slots,
+};
+
+for (const [name, items] of Object.entries(sections)) {
+  if (Astro.slots.has(name) && !items.length) {
+    throw new Error(`<${tag}> has prose for ${name}, but none to document`);
+  }
+}
+
+/** Escapes the text, and treats anything in backticks as code */
+const format = (text = "") =>
+  text
+    .replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`)
+    .replace(/`([^`]+)`/g, "<code>$1</code>");
+
+const signature = ({ name, parameters = [], return: returns }: ApiItem) => {
+  const params = parameters.map(
+    (param) => `${param.name}${param.optional ? "?" : ""}: ${param.type?.text}`,
+  );
+  return `${name}(${params.join(", ")}) => ${returns?.type?.text ?? "void"}`;
+};
+---
+
+{
+  props.length > 0 && (
+    <>
+      <Heading level={2}>Properties and attributes</Heading>
+      <slot name="props" />
+      <Table>
+        <tr slot="head">
+          <th>Property</th>
+          <th>Attribute</th>
+          <th>Description</th>
+          <th>Type</th>
+          <th>Default</th>
+        </tr>
+        {props.map((prop) => (
+          <tr>
+            <td><code>{prop.name}</code></td>
+            <td>{prop.attribute ? <code>{prop.attribute}</code> : "-"}</td>
+            <td set:html={format(prop.description)} />
+            <td><code>{prop.type?.text}</code></td>
+            <td>{prop.default ? <code>{prop.default}</code> : "-"}</td>
+          </tr>
+        ))}
+      </Table>
+    </>
+  )
+}
+
+{
+  events.length > 0 && (
+    <>
+      <Heading level={2}>Events</Heading>
+      <slot name="events" />
+      <Table>
+        <tr slot="head">
+          <th>Name</th>
+          <th>Description</th>
+          <th>Type</th>
+        </tr>
+        {events.map((event) => (
+          <tr>
+            <td><code>{event.name}</code></td>
+            <td set:html={format(event.description)} />
+            <td><code>{event.type?.text}</code></td>
+          </tr>
+        ))}
+      </Table>
+    </>
+  )
+}
+
+{
+  methods.length > 0 && (
+    <>
+      <Heading level={2}>Methods</Heading>
+      <slot name="methods" />
+      <Table>
+        <tr slot="head">
+          <th>Name</th>
+          <th>Parameters</th>
+          <th>Description</th>
+        </tr>
+        {methods.map((method) => (
+          <tr>
+            <td><code>{signature(method)}</code></td>
+            <td>
+              {method.parameters?.map((param, i) => (
+                <>
+                  {i > 0 && <br />}
+                  <code>{param.name}</code> - <Fragment set:html={format(param.description)} />
+                </>
+              )) ?? "-"}
+            </td>
+            <td set:html={format(method.description)} />
+          </tr>
+        ))}
+      </Table>
+    </>
+  )
+}
+
+{
+  cssProperties.length > 0 && (
+    <>
+      <Heading level={2}>CSS Custom Properties</Heading>
+      <slot name="cssprops" />
+      <Table>
+        <tr slot="head">
+          <th>Name</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+        {cssProperties.map((property) => (
+          <tr>
+            <td><code>{property.name}</code></td>
+            <td set:html={format(property.description)} />
+            <td>{property.default ? <code>{property.default}</code> : "-"}</td>
+          </tr>
+        ))}
+      </Table>
+    </>
+  )
+}
+
+{
+  cssParts.length > 0 && (
+    <>
+      <Heading level={2}>CSS Parts</Heading>
+      <slot name="parts" />
+      <Table>
+        <tr slot="head">
+          <th>Name</th>
+          <th>Description</th>
+        </tr>
+        {cssParts.map((part) => (
+          <tr>
+            <td><code>{part.name}</code></td>
+            <td set:html={format(part.description)} />
+          </tr>
+        ))}
+      </Table>
+    </>
+  )
+}
+
+{
+  slots.length > 0 && (
+    <>
+      <Heading level={2}>Slots</Heading>
+      <slot name="slots" />
+      <Table>
+        <tr slot="head">
+          <th>Name</th>
+          <th>Description</th>
+        </tr>
+        {slots.map((slot) => (
+          <tr>
+            <td>{slot.name ? <code>{slot.name}</code> : "Default slot"}</td>
+            <td set:html={format(slot.description)} />
+          </tr>
+        ))}
+      </Table>
+    </>
+  )
+}
