@@ -16,6 +16,7 @@ import {
   getViewOfMonth,
   startOfWeek,
   toDate,
+  toDateLike,
 } from "../utils/date.js";
 import type { PlainDate } from "../utils/temporal.js";
 import "../calendar-heading/calendar-heading.js";
@@ -195,9 +196,8 @@ export class CalendarMonth extends Base<MonthProps, {}, DayEvents> {
         // days outside of month are only shown if `showOutsideDays` is true
         if (!isInMonth && !ctx.showOutsideDays.value) return;
 
-        const asDate = toDate(date);
         const isToday = date.equals(today);
-        const isDisallowed = isDateDisallowed?.(asDate);
+        const isDisallowed = isDateDisallowed?.(toDateLike(date));
 
         return {
           date,
@@ -210,7 +210,7 @@ export class CalendarMonth extends Base<MonthProps, {}, DayEvents> {
             !isInMonth && "outside",
             isDisallowed && "disallowed",
             isToday && "today",
-            getDayParts?.(asDate),
+            getDayParts?.(toDateLike(date)),
           ],
         };
       });
@@ -254,7 +254,7 @@ export class CalendarMonth extends Base<MonthProps, {}, DayEvents> {
       weeks.forEach((week, i) => {
         const date = dates.value[i * 7];
         toggle(tbody, week, date);
-        if (date) setText(weekNumbers[i]!, getWeekNumber(toDate(date)));
+        if (date) setText(weekNumbers[i]!, getWeekNumber(toDateLike(date)));
       });
     });
 

@@ -39,8 +39,8 @@ import Example from "./Example.astro";
 
   // pick some dates mid-month
   const today = new Date();
-  const start = new Date(today.getUTCFullYear(), today.getUTCMonth(), 8);
-  const end = new Date(today.getUTCFullYear(), today.getUTCMonth(), 16);
+  const start = new Date(Date.UTC(today.getFullYear(), today.getMonth(), 8));
+  const end = new Date(Date.UTC(today.getFullYear(), today.getMonth(), 16));
 
   document
     .querySelector("calendar-range")

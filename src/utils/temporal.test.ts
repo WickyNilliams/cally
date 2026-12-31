@@ -60,6 +60,14 @@ describe("PlainDate", () => {
     });
   });
 
+  describe("dayOfYear", () => {
+    it("counts from the 1st of january", () => {
+      expect(new PlainDate(2023, 1, 1).dayOfYear).toBe(1);
+      expect(new PlainDate(2023, 12, 31).dayOfYear).toBe(365);
+      expect(new PlainDate(2024, 12, 31).dayOfYear).toBe(366);
+    });
+  });
+
   describe("toPlainYearMonth()", () => {
     it("returns a PlainYearMonth", () => {
       const date = new PlainDate(2020, 1, 1);
@@ -100,6 +108,14 @@ describe("PlainYearMonth", () => {
       const newYearMonth = yearMonth.add({ years: 1 });
       expect(newYearMonth.year).toBe(2021);
       expect(newYearMonth.month).toBe(1);
+    });
+  });
+
+  describe("daysInMonth", () => {
+    it("accounts for leap years", () => {
+      expect(new PlainYearMonth(2023, 2).daysInMonth).toBe(28);
+      expect(new PlainYearMonth(2024, 2).daysInMonth).toBe(29);
+      expect(new PlainYearMonth(2024, 12).daysInMonth).toBe(31);
     });
   });
 
