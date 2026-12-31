@@ -1,4 +1,4 @@
-import { endOfMonth, clamp, toDate } from "./date.js";
+import { toDate } from "./date.js";
 
 type Duration = { months: number } | { years: number } | { days: number };
 type CompareResult = -1 | 0 | 1;
@@ -28,37 +28,24 @@ export class PlainDate {
   // i didn't want to get into more complex arithmetic since it get tricky fast
   // this is enough to serve my needs and will still be a drop-in replacement when actual Temporal API lands
   add(duration: Duration): PlainDate {
-    const date = toDate(this);
-
     if ("days" in duration) {
-      date.setUTCDate(this.day + duration.days);
-      return fromDate(date);
+      return fromDate(toDate({ ...this, day: this.day + duration.days }));
     }
-
-    // let min: PlainDate;
-    let { year, month } = this;
 
     // ensures date arithmetic is constrained
     // e.g. add 1 month to 31st March -> 30th April
-    if ("months" in duration) {
-      month = this.month + duration.months;
-      date.setUTCMonth(month - 1);
-    }
-    // ensures date arithmetic is constrained
-    // e.g. add 1 year to 29th Feb -> 28th Feb
-    else {
-      year = this.year + duration.years;
-      date.setUTCFullYear(year);
-    }
-
-    // via a Date, which handles any overflow of the month into the year
-    const min = fromDate(toDate({ year, month, day: 1 }));
-    return clamp(fromDate(date), min, endOfMonth(min));
+    const yearMonth = this.toPlainYearMonth().add(duration);
+    const day = Math.min(this.day, yearMonth.daysInMonth);
+    return yearMonth.toPlainDate({ day });
   }
 
   /** The ISO day of week, Monday is 1 and Sunday is 7 */
   get dayOfWeek(): number {
     return toDate(this).getUTCDay() || 7;
+  }
+
+  get dayOfYear(): number {
+    return (+toDate(this) - Date.UTC(this.year, 0, 0)) / 86400000;
   }
 
   toString(): string {
@@ -106,6 +93,11 @@ export class PlainYearMonth {
     public readonly year: number,
     public readonly month: number
   ) {}
+
+  get daysInMonth(): number {
+    // day 0 of the next month is the last day of this one
+    return toDate({ year: this.year, month: this.month + 1, day: 0 }).getUTCDate();
+  }
 
   add(duration: YearMonthDuration) {
     const date = toDate(this);
