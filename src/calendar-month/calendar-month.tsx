@@ -15,7 +15,6 @@ import {
   getFormatter,
   getToday,
   getViewOfMonth,
-  getWeekNumber,
   startOfWeek,
   toDate,
 } from "../utils/date.js";
@@ -218,10 +217,12 @@ export class CalendarMonth extends Base<MonthProps> {
 
     // weeks
     this.effect(() => {
+      const getWeekNumber = ctx.getWeekNumber.value;
+
       weeks.forEach((week, i) => {
         const date = dates.value[i * 7];
         toggle(tbody, week, date);
-        if (date) setText(weekNumbers[i]!, getWeekNumber(date));
+        if (date) setText(weekNumbers[i]!, getWeekNumber(toDate(date)));
       });
     });
 
